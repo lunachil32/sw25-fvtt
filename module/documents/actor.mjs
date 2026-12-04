@@ -547,14 +547,13 @@ export class SW25Actor extends Actor {
   /**
    * Prepare NPC type specific data.
    */
-  async _prepareNpcData(actorData) {
+  _prepareNpcData(actorData) {
     if (actorData.type !== "npc") return;
 
     const systemData = actorData.system;
-    await this.update({});
 
     // Visible data trigger
-    const userId = game.user.id;
+    const userId = game.user?.id;
     if (
       actorData.ownership[userId] === 1 ||
       (typeof actorData.ownership[userId] === "undefined" &&
@@ -566,7 +565,7 @@ export class SW25Actor extends Actor {
       }
       actorData.name = systemData.udname;
     } else systemData.limited = false;
-    if (game.user.isGM === true) systemData.isgm = true;
+    if (game.user?.isGM === true) systemData.isgm = true;
     else systemData.isgm = false;
 
     // Make modifiy
@@ -687,23 +686,18 @@ export class SW25Actor extends Actor {
       systemData.attributes.languages.read = lang;
     }
     systemData.attributes.langlist = systemData.language;
-
-    // Sheet refresh
-    if (actorData.sheet.rendered)
-      await actorData.sheet.render(true, { focus: false });
   }
 
   /**
    * Prepare Monster type specific data.
    */
-  async _prepareMonsterData(actorData) {
+  _prepareMonsterData(actorData) {
     if (actorData.type !== "monster") return;
 
     const systemData = actorData.system;
-    await this.update({});
 
     // Visible data trigger
-    const userId = game.user.id;
+    const userId = game.user?.id;
     if (
       actorData.ownership[userId] === 1 ||
       (typeof actorData.ownership[userId] === "undefined" &&
@@ -715,7 +709,7 @@ export class SW25Actor extends Actor {
       }
       actorData.name = systemData.udname;
     } else systemData.limited = false;
-    if (game.user.isGM === true) systemData.isgm = true;
+    if (game.user?.isGM === true) systemData.isgm = true;
     else systemData.isgm = false;
 
     // Make modifiy
@@ -1013,10 +1007,6 @@ export class SW25Actor extends Actor {
       systemData.attributes.languages.conv = lang;
       systemData.attributes.languages.read = lang;
     }
-
-    // Sheet refresh
-    if (actorData.sheet.rendered)
-      await actorData.sheet.render(true, { focus: false });
   }
 
   /**
