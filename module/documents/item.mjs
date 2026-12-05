@@ -331,7 +331,7 @@ export class SW25Item extends Item {
 
   }
 
-  async _prepareCheckData(itemData, actor) {
+  _prepareCheckData(itemData, actor) {
     if (itemData.type !== "check") return;
 
     // Make modifications to data here. For example:
@@ -364,7 +364,6 @@ export class SW25Item extends Item {
       }
     });
 
-    await actor.update({});
     let abimod = 0;
     if (systemData.checkabi == "dex")
       abimod = Math.floor(
@@ -587,15 +586,9 @@ export class SW25Item extends Item {
       powmod,
     ];
 
-    // Sheet refresh
-    await actor.update({});
-    if (actor.sheet.rendered) await actor.sheet.render(false, { focus: false });
-    await itemData.update({});
-    if (itemData.sheet.rendered)
-      await itemData.sheet.render(false, { focus: false });
   }
 
-  async _prepareItemRollData(itemData, actor) {
+  _prepareItemRollData(itemData, actor) {
     if (
       itemData.type !== "skill" &&
       itemData.type !== "weapon" &&
@@ -763,7 +756,6 @@ export class SW25Item extends Item {
 
     if (systemData.resuse == "") systemData.autouseres = false;
 
-    await actor.update({});
     let checkabimod = 0;
     let checkabimod1 = 0;
     let checkabimod2 = 0;
@@ -1953,12 +1945,6 @@ export class SW25Item extends Item {
       powmod,
     ];
 
-    // Sheet refresh
-    await actor.update({});
-    if (actor.sheet.rendered) await actor.sheet.render(false, { focus: false });
-    await itemData.update({});
-    if (itemData.sheet.rendered)
-      await itemData.sheet.render(false, { focus: false });
   }
 
   _prepareItemData(itemData) {
@@ -2008,7 +1994,7 @@ export class SW25Item extends Item {
       }
     }
   }
-  async _prepareResourceData(itemData, actor) {
+  _prepareResourceData(itemData, actor) {
     if (itemData.type !== "resource") return;
 
     // Make modifications to data here. For example:
@@ -2101,12 +2087,6 @@ export class SW25Item extends Item {
       systemData.resource.isAbyssEx = false;
     }
 
-    // Sheet refresh
-    await actor.update({});
-    if (actor.sheet.rendered) await actor.sheet.render(false, { focus: false });
-    await itemData.update({});
-    if (itemData.sheet.rendered)
-      await itemData.sheet.render(false, { focus: false });
   }
 
   _prepareWeaponData(itemData) {
