@@ -120,13 +120,16 @@ export class SW25Item extends Item {
     const itemData = this;
     const systemData = itemData.system;
     const flags = itemData.flags || {};
-    const actor = itemData.actor ? game.actors.get(itemData.actor._id) : null;
+    const actor = itemData.actor;
     // Resolve spell defaults before calculating roll bonuses.
     this._prepareSpellData(itemData);
     if (actor) {
       this.prepareSkillData();
       this._prepareCheckData(itemData, actor);
-      this._prepareItemRollData(itemData, actor);
+      // Character weapons are calculated by the Actor after applying its effects.
+      if (this.type !== "weapon" || actor.type !== "character") {
+        this._prepareItemRollData(itemData, actor);
+      }
       this._prepareResourceData(itemData, actor);
       this._prepareLanguageData(itemData, actor);
     }
@@ -149,6 +152,11 @@ export class SW25Item extends Item {
     this._prepareMonsterabilityData(itemData);
     this._prepareActionData(itemData);
     this._prepareSessionData(itemData);
+  }
+
+  /** Prepare an owned character weapon after the Actor has applied its effects. */
+  prepareCharacterWeaponRollData() {
+    this._prepareItemRollData(this, this.actor);
   }
 
   /** Recalculate skill values after the owning Actor has applied its effects. */
@@ -331,7 +339,7 @@ export class SW25Item extends Item {
 
   }
 
-  async _prepareCheckData(itemData, actor) {
+  _prepareCheckData(itemData, actor) {
     if (itemData.type !== "check") return;
 
     // Make modifications to data here. For example:
@@ -364,7 +372,6 @@ export class SW25Item extends Item {
       }
     });
 
-    await actor.update({});
     let abimod = 0;
     if (systemData.checkabi == "dex")
       abimod = Math.floor(
@@ -587,15 +594,9 @@ export class SW25Item extends Item {
       powmod,
     ];
 
-    // Sheet refresh
-    await actor.update({});
-    if (actor.sheet.rendered) await actor.sheet.render(false, { focus: false });
-    await itemData.update({});
-    if (itemData.sheet.rendered)
-      await itemData.sheet.render(false, { focus: false });
   }
 
-  async _prepareItemRollData(itemData, actor) {
+  _prepareItemRollData(itemData, actor) {
     if (
       itemData.type !== "skill" &&
       itemData.type !== "weapon" &&
@@ -763,7 +764,6 @@ export class SW25Item extends Item {
 
     if (systemData.resuse == "") systemData.autouseres = false;
 
-    await actor.update({});
     let checkabimod = 0;
     let checkabimod1 = 0;
     let checkabimod2 = 0;
@@ -1953,12 +1953,6 @@ export class SW25Item extends Item {
       powmod,
     ];
 
-    // Sheet refresh
-    await actor.update({});
-    if (actor.sheet.rendered) await actor.sheet.render(false, { focus: false });
-    await itemData.update({});
-    if (itemData.sheet.rendered)
-      await itemData.sheet.render(false, { focus: false });
   }
 
   _prepareItemData(itemData) {
@@ -2008,7 +2002,7 @@ export class SW25Item extends Item {
       }
     }
   }
-  async _prepareResourceData(itemData, actor) {
+  _prepareResourceData(itemData, actor) {
     if (itemData.type !== "resource") return;
 
     // Make modifications to data here. For example:
@@ -2101,12 +2095,6 @@ export class SW25Item extends Item {
       systemData.resource.isAbyssEx = false;
     }
 
-    // Sheet refresh
-    await actor.update({});
-    if (actor.sheet.rendered) await actor.sheet.render(false, { focus: false });
-    await itemData.update({});
-    if (itemData.sheet.rendered)
-      await itemData.sheet.render(false, { focus: false });
   }
 
   _prepareWeaponData(itemData) {
