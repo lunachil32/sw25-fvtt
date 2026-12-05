@@ -174,7 +174,7 @@ export class SW25Actor extends Actor {
             systemData.itempowerbase += item.system.halfpowmod;
           if (systemData.attributes.efwphalfmod)
             systemData.itempowerbase += systemData.attributes.efwphalfmod;
-          systemData.itempowertable = item.system.powertable;
+          systemData.itempowertable = [...item.system.powertable];
           systemData.itempowertable[PT.LETHALTECH] += systemData.lt;
           systemData.itempowertable[PT.LETHALTECH] += Number(systemData?.attributes?.ltmod) || 0;
           if (!/^f\d+$/.test(systemData.itempowertable[PT.CRITICALRAY])) {
