@@ -126,7 +126,10 @@ export class SW25Item extends Item {
     if (actor) {
       this.prepareSkillData();
       this._prepareCheckData(itemData, actor);
-      this._prepareItemRollData(itemData, actor);
+      // Character weapons are calculated by the Actor after applying its effects.
+      if (this.type !== "weapon" || actor.type !== "character") {
+        this._prepareItemRollData(itemData, actor);
+      }
       this._prepareResourceData(itemData, actor);
       this._prepareLanguageData(itemData, actor);
     }
@@ -149,6 +152,11 @@ export class SW25Item extends Item {
     this._prepareMonsterabilityData(itemData);
     this._prepareActionData(itemData);
     this._prepareSessionData(itemData);
+  }
+
+  /** Prepare an owned character weapon after the Actor has applied its effects. */
+  prepareCharacterWeaponRollData() {
+    this._prepareItemRollData(this, this.actor);
   }
 
   /** Recalculate skill values after the owning Actor has applied its effects. */
