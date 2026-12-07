@@ -144,9 +144,10 @@ export class SW25Actor extends Actor {
       systemData.mp.value = systemData.mp.max;
     }
 
-    //Calculate Battle Data
+    // Weapon roll data depends on Actor effects; prepare it before copying it to the sheet.
     this.items.forEach((item) => {
       if (item.type == "weapon") {
+        item.prepareCharacterWeaponRollData();
         if (item.name == systemData.hitweapon) {
           systemData.itemname = item.name;
           systemData.itemhitformula = item.system.checkformula;
