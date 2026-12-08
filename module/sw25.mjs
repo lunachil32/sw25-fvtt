@@ -191,6 +191,15 @@ Hooks.once("ready", async () => {
   }
 });
 
+Hooks.once("ready", async () => {
+  if (game.user.id !== game.users.activeGM?.id) return;
+  for (const actor of game.actors) {
+    for (const item of actor.items) {
+      await syncItemEffects(item);
+    }
+  }
+});
+
 /**
  * combat hook.
  */
