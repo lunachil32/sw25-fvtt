@@ -566,7 +566,128 @@ Hooks.once("ready", async function () {
     }
   });
 
-  function registerDocumentHooks() {
+  registerDocumentHooks();
+
+  // Custom chat command
+  let customCommandModule = "_chatcommands";
+  let chatcommands =
+    game.modules.has(customCommandModule) &&
+    game.modules.get(customCommandModule).active;
+  if (chatcommands) {
+    console.log("Enable custom chat commands");
+    game.chatCommands.register({
+      name: "/powerroll",
+      aliases: [
+        "/powroll",
+        "/powr",
+        "/rollpower",
+        "/rollpow",
+        "/rpow",
+        "/rp",
+        "/pow",
+      ],
+      module: "_chatcommands",
+      description: "Roll power table.",
+      icon: "<i class='fas fa-dice-d6'></i>",
+      callback: async (chat, parameters, messageData) => {
+        let command = "/powerroll";
+        await customCommand(command, messageData, parameters);
+        return;
+      },
+    });
+  } else {
+    console.log("Disable custom chat commands");
+  }
+
+  // Load language from Compendium for Polyglot
+  let polyglotmodule = "polyglot";
+  let polyglot =
+    game.modules.has(polyglotmodule) && game.modules.get(polyglotmodule).active;
+  if (polyglot) {
+    let fromCompendium = game.settings.get(game.system.id, "fromCompendium");
+    if (fromCompendium) {
+      await game.polyglot.languageProvider.getLanguages(fromCompendium);
+    }
+  }
+});
+
+// SceneControl Hook
+Hooks.on("getSceneControlButtons", function (controls) {
+  const rollRequestBtn = {
+    name: "rollRequest(Skill)",
+    title: game.i18n.localize("SETTING.rollRequest"),
+    icon: "fas fa-dice-d6",
+    visible: game.user.isGM,
+    onClick: () => {
+      rollreq();
+    },
+    button: true,
+  };
+  const isV13Plus = foundry.utils.isNewerVersion(game.version, "13");
+  // v13 or newer
+  if (isV13Plus) {
+    if (!controls.tokens.tools) controls.tokens.tools = {};
+    controls.tokens.tools[rollRequestBtn.name] = rollRequestBtn;
+  }
+  // v12 or older
+  else {
+    if (controls[0] && controls[0].tools) {
+      const existingButton = controls[0].tools.find(
+        (tool) => tool.name === rollRequestBtn.name
+      );
+      if (!existingButton) {
+        controls[0].tools.push(rollRequestBtn);
+      }
+    }
+  }
+});
+
+// textarea edit hook
+Hooks.on("renderSW25ActorSheet", (app, html, data) => {
+  html.find(".textarea-editor").on("blur", async (event) => {
+    const textarea = $(event.currentTarget);
+    const path = "system." + textarea.data("path");
+    const displaypath = "system.display" + textarea.data("path");
+    const content = textarea.val();
+    const displaycontent = content.replace(/\n/g, "<br>");
+    const updateData = {};
+    updateData[path] = content;
+    updateData[displaypath] = displaycontent;
+    await app.object.update(updateData);
+  });
+});
+Hooks.on("renderSW25ItemSheet", (app, html, data) => {
+  html.find(".textarea-editor").on("blur", async (event) => {
+    const textarea = $(event.currentTarget);
+    const path = "system." + textarea.data("path");
+    const displaypath = "system.display" + textarea.data("path");
+    const content = textarea.val();
+    const displaycontent = content.replace(/\n/g, "<br>");
+    const updateData = {};
+    updateData[path] = content;
+    updateData[displaypath] = displaycontent;
+    await app.object.update(updateData);
+  });
+});
+
+// Polyglot support
+Hooks.once("polyglot.init", (LanguageProvider) => {
+  const SW25LanguageProvider = preparePolyglot(LanguageProvider);
+  game.polyglot.api.registerSystem(SW25LanguageProvider);
+});
+
+/* -------------------------------------------- */
+/*  Hotbar Macros                               */
+/* -------------------------------------------- */
+
+/**
+ * Create a Macro from an Item drop.
+ * Get an existing item macro if one exists, otherwise create a new one.
+ * @param {Object} data     The dropped data
+ * @param {number} slot     The hotbar slot to use
+ * @returns {Promise}
+ */
+function registerDocumentHooks() {
   // preCreateActor hook
   Hooks.on("preCreateActor", (actor, options, userId) => {
     // Set default token
@@ -811,128 +932,8 @@ Hooks.once("ready", async function () {
     }
   });
 
-  }
-  registerDocumentHooks();
+}
 
-  // Custom chat command
-  let customCommandModule = "_chatcommands";
-  let chatcommands =
-    game.modules.has(customCommandModule) &&
-    game.modules.get(customCommandModule).active;
-  if (chatcommands) {
-    console.log("Enable custom chat commands");
-    game.chatCommands.register({
-      name: "/powerroll",
-      aliases: [
-        "/powroll",
-        "/powr",
-        "/rollpower",
-        "/rollpow",
-        "/rpow",
-        "/rp",
-        "/pow",
-      ],
-      module: "_chatcommands",
-      description: "Roll power table.",
-      icon: "<i class='fas fa-dice-d6'></i>",
-      callback: async (chat, parameters, messageData) => {
-        let command = "/powerroll";
-        await customCommand(command, messageData, parameters);
-        return;
-      },
-    });
-  } else {
-    console.log("Disable custom chat commands");
-  }
-
-  // Load language from Compendium for Polyglot
-  let polyglotmodule = "polyglot";
-  let polyglot =
-    game.modules.has(polyglotmodule) && game.modules.get(polyglotmodule).active;
-  if (polyglot) {
-    let fromCompendium = game.settings.get(game.system.id, "fromCompendium");
-    if (fromCompendium) {
-      await game.polyglot.languageProvider.getLanguages(fromCompendium);
-    }
-  }
-});
-
-// SceneControl Hook
-Hooks.on("getSceneControlButtons", function (controls) {
-  const rollRequestBtn = {
-    name: "rollRequest(Skill)",
-    title: game.i18n.localize("SETTING.rollRequest"),
-    icon: "fas fa-dice-d6",
-    visible: game.user.isGM,
-    onClick: () => {
-      rollreq();
-    },
-    button: true,
-  };
-  const isV13Plus = foundry.utils.isNewerVersion(game.version, "13");
-  // v13 or newer
-  if (isV13Plus) {
-    if (!controls.tokens.tools) controls.tokens.tools = {};
-    controls.tokens.tools[rollRequestBtn.name] = rollRequestBtn;
-  }
-  // v12 or older
-  else {
-    if (controls[0] && controls[0].tools) {
-      const existingButton = controls[0].tools.find(
-        (tool) => tool.name === rollRequestBtn.name
-      );
-      if (!existingButton) {
-        controls[0].tools.push(rollRequestBtn);
-      }
-    }
-  }
-});
-
-// textarea edit hook
-Hooks.on("renderSW25ActorSheet", (app, html, data) => {
-  html.find(".textarea-editor").on("blur", async (event) => {
-    const textarea = $(event.currentTarget);
-    const path = "system." + textarea.data("path");
-    const displaypath = "system.display" + textarea.data("path");
-    const content = textarea.val();
-    const displaycontent = content.replace(/\n/g, "<br>");
-    const updateData = {};
-    updateData[path] = content;
-    updateData[displaypath] = displaycontent;
-    await app.object.update(updateData);
-  });
-});
-Hooks.on("renderSW25ItemSheet", (app, html, data) => {
-  html.find(".textarea-editor").on("blur", async (event) => {
-    const textarea = $(event.currentTarget);
-    const path = "system." + textarea.data("path");
-    const displaypath = "system.display" + textarea.data("path");
-    const content = textarea.val();
-    const displaycontent = content.replace(/\n/g, "<br>");
-    const updateData = {};
-    updateData[path] = content;
-    updateData[displaypath] = displaycontent;
-    await app.object.update(updateData);
-  });
-});
-
-// Polyglot support
-Hooks.once("polyglot.init", (LanguageProvider) => {
-  const SW25LanguageProvider = preparePolyglot(LanguageProvider);
-  game.polyglot.api.registerSystem(SW25LanguageProvider);
-});
-
-/* -------------------------------------------- */
-/*  Hotbar Macros                               */
-/* -------------------------------------------- */
-
-/**
- * Create a Macro from an Item drop.
- * Get an existing item macro if one exists, otherwise create a new one.
- * @param {Object} data     The dropped data
- * @param {number} slot     The hotbar slot to use
- * @returns {Promise}
- */
 function refreshPreparedDocuments() {
   game.actors?.forEach((actor) => {
     actor.reset();
