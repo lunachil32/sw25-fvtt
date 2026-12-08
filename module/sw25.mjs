@@ -181,6 +181,16 @@ Hooks.once("ready", async () => {
   }
 });
 
+Hooks.once("ready", async () => {
+  if (game.user.id !== game.users.activeGM?.id) return;
+  for (const actor of game.actors) {
+    const initialItems = getInitialItemData(actor);
+    if (initialItems.length) {
+      await Item.create(initialItems, { parent: actor });
+    }
+  }
+});
+
 /**
  * combat hook.
  */
