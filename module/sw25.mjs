@@ -28,6 +28,7 @@ import { rollreq } from "./helpers/rollrequest.mjs";
 import { targetRollDialog, targetSelectDialog } from "./helpers/dialogs.mjs";
 import { preparePolyglot } from "./helpers/sw25languageprovider.mjs";
 import { Migrator } from "./helpers/migrator.mjs";
+import { registerGMRequestGateway } from "./services/gm-request-gateway.mjs";
 
 // Export variable.
 export const rpt = {};
@@ -56,6 +57,7 @@ export let effectVitResPC,
 /* -------------------------------------------- */
 
 Hooks.once("init", async function () {
+  registerGMRequestGateway();
   registerChatMessageEvents();
   // Add utility classes to the global game object so that they're more easily
   // accessible in global contexts.
@@ -846,100 +848,6 @@ Hooks.once("ready", async function () {
       rpt[power] = [];
     } else {
       rpt[power].push(ptValue);
-    }
-  });
-
-  // Token apply hook
-  game.socket.on(`system.${game.system.id}`, (data) => {
-    if (!game.user.isGM) return;
-
-    // multiple GM treatment
-    let activeGMs = game.users
-      .filter((user) => user.isGM && user.active)
-      .map((user) => user.id)
-      .sort();
-    if (activeGMs.length > 1 && game.user.id !== activeGMs[0]) return;
-
-    // Apply roll
-    if (data.method == "applyRoll") {
-      const targetToken = canvas.tokens.get(data.targetToken);
-      const target = targetToken.actor;
-      if (!target) return;
-      target.update({
-        "system.hp.value": data.resultHP,
-        "system.mp.value": data.resultMP,
-      });
-    }
-
-    // Apply MP cost
-    if (data.method == "applyMp") {
-      const targetToken = canvas.tokens.get(data.targetToken);
-      const target = targetToken.actor;
-      if (!target) return;
-      target.update({
-        "system.mp.value": data.resultMP,
-      });
-    }
-
-    // Apply HP cost
-    if (data.method == "applyHp") {
-      const targetToken = canvas.tokens.get(data.targetToken);
-      const target = targetToken.actor;
-      if (!target) return;
-      target.update({
-        "system.hp.value": data.resultHP,
-      });
-    }
-
-    // Apply effect
-    if (data.method == "applyEffect") {
-      const targetTokens = data.targetTokens.map((tokenId) =>
-        canvas.tokens.get(tokenId)
-      );
-      const target = targetTokens.map((token) => token.actor);
-      const targetEffects = data.targetEffects;
-      const orgActor = data.orgActor;
-      const orgId = data.orgId;
-      target.forEach((targetActor) => {
-        targetEffects.forEach((effect) => {
-          const transferEffect = foundry.utils.duplicate(effect);
-          transferEffect.disabled = false;
-          transferEffect.sourceName = orgActor;
-          transferEffect.flags = {
-            sw25: {
-              sourceName: orgActor,
-              sourceId: `Actor.${orgId}`,
-            },
-          };
-          targetActor.createEmbeddedDocuments("ActiveEffect", [transferEffect]);
-        });
-      });
-    }
-
-    // Update chat
-    if (data.method == "updateChat") {
-
-      const id = data.id;
-      const content = data.content;
-      const flags = data.flags;
-
-      const chatMessage = game.messages.get(id);
-      if (!chatMessage) {
-        ui.notifications.error(`ChatMessage ${id} not found.`);
-        return;
-      }
-
-      const updateData = {};
-      if (content !== null && content !== undefined) {
-        updateData.content = content;
-      }
-      if (flags !== null && flags !== undefined) {
-        updateData.flags = flags;
-      }
-
-      if (Object.keys(updateData).length > 0) {
-        chatMessage.update(updateData);
-      }
     }
   });
 

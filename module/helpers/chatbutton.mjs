@@ -4,6 +4,11 @@ import { mpCost, hpCost } from "./mpcost.mjs";
 import { targetRollDialog, targetSelectDialog } from "../helpers/dialogs.mjs";
 import { DamageSupporter } from "../helpers/damagesupport.mjs";
 import { Util } from "./utils.mjs";
+import {
+  legacyTokenReference,
+  requestGM,
+  tokenReference,
+} from "../services/gm-request-gateway.mjs";
 
 /**
  * Execute  chat button click event and return the result.
@@ -1227,19 +1232,15 @@ export async function chatButton(chatMessage, buttonType) {
     } else {
       resultHP = chatMessage.flags.sw25.beforeValue;
     }
-    if (game.user.isGM) {
-      targetActor.update({
-        "system.hp.value": resultHP,
-        "system.mp.value": resultMP,
-      });
-    } else {
-      game.socket.emit(`system.${game.system.id}`, {
-        method: "applyRoll",
-        targetToken: chatMessage.flags.sw25.targetToken,
-        resultHP: resultHP,
-        resultMP: resultMP,
-      });
-    }
+    await requestGM(
+      "applyRoll",
+      {
+        ...legacyTokenReference(chatMessage.flags.sw25.targetToken),
+        resultHP,
+        resultMP,
+      },
+      { idempotencyKey: `${chatMessage.id}:applycancel` }
+    );
 
     let content = await renderTemplate(
       "systems/sw25-lunachil-maintained/templates/roll/roll-apply.hbs",
@@ -1456,19 +1457,13 @@ export async function chatButton(chatMessage, buttonType) {
         differenceValue = resultMP - targetMP;
       }
 
-      if (game.user.isGM) {
-        targetActor.update({
-          "system.hp.value": resultHP,
-          "system.mp.value": resultMP,
-        });
-      } else {
-        game.socket.emit(`system.${game.system.id}`, {
-          method: "applyRoll",
-          targetToken: targetTokenId,
-          resultHP: resultHP,
-          resultMP: resultMP,
-        });
-      }
+      await requestGM(
+        "applyRoll",
+        { ...tokenReference(targetToken), resultHP, resultMP },
+        {
+          idempotencyKey: `${chatMessage.id}:${buttonType}:${targetToken.document.uuid}`,
+        }
+      );
 
       let isView = false;
       let beforeValue = null;
@@ -1558,31 +1553,18 @@ export async function chatButton(chatMessage, buttonType) {
     });
 
     // Apply
-    const targetTokenId = Array.from(targetTokens, (target) => target.id);
-    if (game.user.isGM) {
-      targetActors.forEach((targetActor) => {
-        targetEffects.forEach((effect) => {
-          const transferEffect = foundry.utils.duplicate(effect);
-          transferEffect.disabled = false;
-          transferEffect.sourceName = orgActor;
-          transferEffect.flags = {
-            sw25: {
-              sourceName: orgActor,
-              sourceId: `Actor.${orgId}`,
-            },
-          };
-          targetActor.createEmbeddedDocuments("ActiveEffect", [transferEffect]);
-        });
-      });
-    } else {
-      game.socket.emit(`system.${game.system.id}`, {
-        method: "applyEffect",
-        targetTokens: targetTokenId,
-        targetEffects: targetEffects,
-        orgActor: orgActor,
-        orgId: orgId,
-      });
-    }
+    await requestGM(
+      "applyEffect",
+      {
+        targets: Array.from(targetTokens, (target) => tokenReference(target)),
+        effects: targetEffects.map((effect) => effect.toObject()),
+        sourceName: orgActor,
+        sourceId: orgId,
+      },
+      {
+        idempotencyKey: `${chatMessage.id}:buttoneffect:${Array.from(targetTokens, (target) => target.document.uuid).sort().join(",")}`,
+      }
+    );
 
     // reset target
     game.user.targets.forEach((target) => target.setTarget(false));
@@ -1762,17 +1744,11 @@ export async function chatButton(chatMessage, buttonType) {
     let base = chatMessage.flags.sw25.base;
 
     // Apply HP cost
-    if (game.user.isGM) {
-      actor.update({
-        "system.hp.value": base,
-      });
-    } else {
-      game.socket.emit(`system.${game.system.id}`, {
-        method: "applyHp",
-        targetToken: chatMessage.flags.sw25.tokenId,
-        resultHP: base,
-      });
-    }
+    await requestGM(
+      "applyHp",
+      { ...legacyTokenReference(chatMessage.flags.sw25.tokenId), resultHP: base },
+      { idempotencyKey: `${chatMessage.id}:buttonhpcancel` }
+    );
 
     // Apply ChatMessage
     let label =
@@ -1807,17 +1783,11 @@ export async function chatButton(chatMessage, buttonType) {
     let base = chatMessage.flags.sw25.base;
 
     // Apply MP cost
-    if (game.user.isGM) {
-      actor.update({
-        "system.mp.value": base,
-      });
-    } else {
-      game.socket.emit(`system.${game.system.id}`, {
-        method: "applyMp",
-        targetToken: chatMessage.flags.sw25.tokenId,
-        resultMP: base,
-      });
-    }
+    await requestGM(
+      "applyMp",
+      { ...legacyTokenReference(chatMessage.flags.sw25.tokenId), resultMP: base },
+      { idempotencyKey: `${chatMessage.id}:buttonmpcancel` }
+    );
 
     // Apply ChatMessage
     let label =
@@ -1909,34 +1879,15 @@ export async function chatButton(chatMessage, buttonType) {
 
     ChatMessage.create(chatData);
 
-    const lootFlag = chatMessage.flags;
     const lootCount = chatMessage.flags.sw25.lootCount
       ? Number(chatMessage.flags.sw25.lootCount) + 1
       : 1;
-    lootFlag.sw25.lootCount = lootCount;
 
-    const lootContent = await renderTemplate(
-      "systems/sw25-lunachil-maintained/templates/roll/lootlist.hbs",
-      {
-        flavor: chatMessage.flags.sw25.name,
-        lootlist: chatMessage.flags.sw25.lootlist,
-        lootCount: lootCount,
-      }
+    await requestGM(
+      "updateLootChat",
+      { messageId: chatMessage.id, lootCount },
+      { idempotencyKey: `${chatMessage.id}:buttonloot:${lootCount}` }
     );
-
-    if (game.user.isGM) {
-      await chatMessage.update({
-        content: lootContent,
-        flags: lootFlag,
-      });
-    } else {
-      game.socket.emit(`system.${game.system.id}`, {
-        method: "updateChat",
-        id: chatMessage.id,
-        content: lootContent,
-        flags: lootFlag,
-      });
-    }
 
     return roll;
   }
