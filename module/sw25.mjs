@@ -57,7 +57,6 @@ export let effectVitResPC,
 /* -------------------------------------------- */
 
 Hooks.once("init", async function () {
-  registerSystemSettings();
   registerDocumentHooks();
   registerGMRequestGateway();
   registerChatMessageEvents();
@@ -158,6 +157,8 @@ Hooks.once("init", async function () {
   // Preload Handlebars templates.
   return preloadHandlebarsTemplates();
 });
+
+Hooks.once("i18nInit", registerSystemSettings);
 
 /**
  * migration hook.
