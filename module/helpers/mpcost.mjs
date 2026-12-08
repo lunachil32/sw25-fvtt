@@ -1,3 +1,5 @@
+import { requestGM, tokenReference } from "../services/gm-request-gateway.mjs";
+
 /**
  * Execute  MP cost event and return the result.
  */
@@ -11,7 +13,6 @@ export async function mpCost(
   base,
   fluc = null
 ) {
-  const targetTokenId = token.id;
   const actor = token.actor;
   let targetMP = base ?? actor.system.mp.value;
   let resultMP = targetMP;
@@ -37,17 +38,7 @@ export async function mpCost(
   }
 
   // Apply MP cost
-  if (game.user.isGM) {
-    actor.update({
-      "system.mp.value": resultMP,
-    });
-  } else {
-    game.socket.emit(`system.${game.system.id}`, {
-      method: "applyMp",
-      targetToken: targetTokenId,
-      resultMP: resultMP,
-    });
-  }
+  await requestGM("applyMp", { ...tokenReference(token), resultMP });
 
   // Cost Message.
   let costMes =
@@ -142,7 +133,6 @@ export async function mpCost(
  * Execute  HP cost event and return the result.
  */
 export async function hpCost(token, cost, max, name, type) {
-  const targetTokenId = token.id;
   const actor = token.actor;
   let targetHP = actor.system.hp.value;
 
@@ -193,17 +183,7 @@ export async function hpCost(token, cost, max, name, type) {
   }
 
   // Apply HP cost
-  if (game.user.isGM) {
-    actor.update({
-      "system.hp.value": resultHP,
-    });
-  } else {
-    game.socket.emit(`system.${game.system.id}`, {
-      method: "applyHp",
-      targetToken: targetTokenId,
-      resultHP: resultHP,
-    });
-  }
+  await requestGM("applyHp", { ...tokenReference(token), resultHP });
 
   // Chat message
   const speaker = ChatMessage.getSpeaker({ actor: actor });
