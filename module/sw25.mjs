@@ -785,6 +785,31 @@ Hooks.once("ready", async function () {
     let item = await Item.create(itemData, { parent: actor });
   });
 
+  // Item update hook
+  Hooks.on("updateItem", async (item, updateData, options, userId) => {
+    if (!game.user.isGM) return;
+
+    // multiple GM treatment
+    const isActiveGM =
+      game.user.isGM && game.user.id === game.users.activeGM?.id;
+    if (!isActiveGM) return;
+
+    // Linking equip and effect
+    if (updateData.system && updateData.system.hasOwnProperty("equip")) {
+      for (let activeEffect of item.effects) {
+        if (updateData.system.equip) {
+          if (activeEffect.disabled) {
+            await activeEffect.update({ disabled: false });
+          }
+        } else {
+          if (!activeEffect.disabled) {
+            await activeEffect.update({ disabled: true });
+          }
+        }
+      }
+    }
+  });
+
   // Custom chat command
   let customCommandModule = "_chatcommands";
   let chatcommands =
@@ -815,31 +840,6 @@ Hooks.once("ready", async function () {
   } else {
     console.log("Disable custom chat commands");
   }
-
-  // Item update hook
-  Hooks.on("updateItem", async (item, updateData, options, userId) => {
-    if (!game.user.isGM) return;
-
-    // multiple GM treatment
-    const isActiveGM =
-      game.user.isGM && game.user.id === game.users.activeGM?.id;
-    if (!isActiveGM) return;
-
-    // Linking equip and effect
-    if (updateData.system && updateData.system.hasOwnProperty("equip")) {
-      for (let activeEffect of item.effects) {
-        if (updateData.system.equip) {
-          if (activeEffect.disabled) {
-            await activeEffect.update({ disabled: false });
-          }
-        } else {
-          if (!activeEffect.disabled) {
-            await activeEffect.update({ disabled: true });
-          }
-        }
-      }
-    }
-  });
 
   // Load language from Compendium for Polyglot
   let polyglotmodule = "polyglot";
