@@ -824,7 +824,7 @@ function getInitialItemData(actor) {
     }
   }
 
-    return itemData;
+  return itemData;
 }
 
 function registerDocumentHooks() {
@@ -948,13 +948,13 @@ function registerDocumentHooks() {
 }
 
 async function syncItemEffects(item) {
-    if (!item.system || !Object.hasOwn(item.system, "equip")) return;
-    for (const activeEffect of item.effects) {
-      const disabled = !item.system.equip;
-      if (activeEffect.disabled !== disabled) {
-        await activeEffect.update({ disabled });
-      }
+  if (!item.system || !Object.hasOwn(item.system, "equip")) return;
+  for (const activeEffect of item.effects) {
+    const disabled = !item.system.equip;
+    if (activeEffect.disabled !== disabled) {
+      await activeEffect.update({ disabled });
     }
+  }
 }
 
 function refreshPreparedDocuments() {
