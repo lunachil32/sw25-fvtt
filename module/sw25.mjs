@@ -906,12 +906,7 @@ function registerDocumentHooks() {
 
   // Item update hook
   Hooks.on("updateItem", async (item, updateData, options, userId) => {
-    if (!game.user.isGM) return;
-
-    // multiple GM treatment
-    const isActiveGM =
-      game.user.isGM && game.user.id === game.users.activeGM?.id;
-    if (!isActiveGM) return;
+    if (userId !== game.user.id) return;
 
     if (updateData.system && updateData.system.hasOwnProperty("equip")) {
       await syncItemEffects(item);
