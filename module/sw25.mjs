@@ -909,6 +909,13 @@ function registerDocumentHooks() {
     await syncItemEffects(item);
   });
 
+  Hooks.on("updateActiveEffect", async (effect, updateData, options, userId) => {
+    if (userId !== game.user.id) return;
+    if (!Object.hasOwn(updateData, "disabled")) return;
+    if (effect.parent?.documentName !== "Item") return;
+    await syncItemEffects(effect.parent);
+  });
+
   // Item update hook
   Hooks.on("updateItem", async (item, updateData, options, userId) => {
     if (userId !== game.user.id) return;
