@@ -904,6 +904,11 @@ function registerDocumentHooks() {
     });
   });
 
+  Hooks.on("createItem", async (item, options, userId) => {
+    if (userId !== game.user.id) return;
+    await syncItemEffects(item);
+  });
+
   // Item update hook
   Hooks.on("updateItem", async (item, updateData, options, userId) => {
     if (userId !== game.user.id) return;
