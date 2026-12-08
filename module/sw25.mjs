@@ -511,6 +511,7 @@ Hooks.once("ready", async function () {
   // Wait to register hotbar drop hook on ready so that modules could register earlier if they want to
   Hooks.on("hotbarDrop", (bar, data, slot) => createItemMacro(data, slot));
 
+  function registerSystemSettings() {
   // Prepare gamesystem settings.
   const effectNameSettings = [
     ["effectVitResPC", (value) => (effectVitResPC = value)],
@@ -565,6 +566,9 @@ Hooks.once("ready", async function () {
     default: true,
     requiresReload: true,
   });
+
+  }
+  registerSystemSettings();
 
   // Prepare reference data from journal or compendium
   const entryName = "Reference Data";
