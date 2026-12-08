@@ -785,6 +785,7 @@ function registerDocumentHooks() {
       game.user.isGM && game.user.id === game.users.activeGM?.id;
     if (!isActiveGM) return;
 
+    function getInitialItemData(actor) {
     // Default item data
     let itemData = [];
     let resvit = false;
@@ -901,6 +902,10 @@ function registerDocumentHooks() {
         });
       }
     }
+
+      return itemData;
+    }
+    const itemData = getInitialItemData(actor);
 
     // Set default item
     let item = await Item.create(itemData, { parent: actor });
