@@ -566,6 +566,7 @@ Hooks.once("ready", async function () {
     }
   });
 
+  function registerDocumentHooks() {
   // preCreateActor hook
   Hooks.on("preCreateActor", (actor, options, userId) => {
     // Set default token
@@ -809,6 +810,9 @@ Hooks.once("ready", async function () {
       }
     }
   });
+
+  }
+  registerDocumentHooks();
 
   // Custom chat command
   let customCommandModule = "_chatcommands";
