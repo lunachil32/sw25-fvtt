@@ -913,20 +913,21 @@ function registerDocumentHooks() {
       game.user.isGM && game.user.id === game.users.activeGM?.id;
     if (!isActiveGM) return;
 
-    async function syncItemEffects(item) {
-      if (!item.system || !Object.hasOwn(item.system, "equip")) return;
-      for (const activeEffect of item.effects) {
-        const disabled = !item.system.equip;
-        if (activeEffect.disabled !== disabled) {
-          await activeEffect.update({ disabled });
-        }
-      }
-    }
     if (updateData.system && updateData.system.hasOwnProperty("equip")) {
       await syncItemEffects(item);
     }
   });
 
+}
+
+async function syncItemEffects(item) {
+    if (!item.system || !Object.hasOwn(item.system, "equip")) return;
+    for (const activeEffect of item.effects) {
+      const disabled = !item.system.equip;
+      if (activeEffect.disabled !== disabled) {
+        await activeEffect.update({ disabled });
+      }
+    }
 }
 
 function refreshPreparedDocuments() {
