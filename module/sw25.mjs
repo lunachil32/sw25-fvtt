@@ -904,21 +904,6 @@ function registerDocumentHooks() {
     });
   });
 
-  // createActor hook
-  Hooks.on("createActor", async (actor, options, userId) => {
-    if (!game.user.isGM) return;
-
-    // multiple GM treatment
-    const isActiveGM =
-      game.user.isGM && game.user.id === game.users.activeGM?.id;
-    if (!isActiveGM) return;
-
-    const itemData = getInitialItemData(actor);
-
-    // Set default item
-    let item = await Item.create(itemData, { parent: actor });
-  });
-
   // Item update hook
   Hooks.on("updateItem", async (item, updateData, options, userId) => {
     if (!game.user.isGM) return;
