@@ -686,6 +686,127 @@ Hooks.once("polyglot.init", (LanguageProvider) => {
  * @param {number} slot     The hotbar slot to use
  * @returns {Promise}
  */
+function getInitialItemData(actor) {
+  // Default item data
+  let itemData = [];
+  let resvit = false;
+  let resmnd = false;
+  let init = false;
+  let mknow = false;
+  let monres = false;
+  let monwp = false;
+  if (actor.type == "character") {
+    actor.items.forEach((item) => {
+      if (item.name == (effectVitResPC || game.i18n.localize("SW25.Config.ResVit")))
+        resvit = true;
+      if (item.name == (effectMndResPC || game.i18n.localize("SW25.Config.ResMnd")))
+        resmnd = true;
+      if (item.name == (effectInitPC || game.i18n.localize("SW25.Config.Init"))) init = true;
+      if (item.name == (effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"))) mknow = true;
+    });
+    if (!resvit) {
+      itemData.push({
+        name: effectVitResPC || game.i18n.localize("SW25.Config.ResVit"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "adv",
+          checkabi: "vit",
+          showbtcheck: true,
+        },
+      });
+    }
+    if (!resmnd) {
+      itemData.push({
+        name: effectMndResPC || game.i18n.localize("SW25.Config.ResMnd"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "adv",
+          checkabi: "mnd",
+          showbtcheck: true,
+        },
+      });
+    }
+    if (!init) {
+      itemData.push({
+        name: effectInitPC || game.i18n.localize("SW25.Config.Init"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "",
+          checkabi: "",
+          showbtcheck: true,
+        },
+      });
+    }
+    if (!mknow) {
+      itemData.push({
+        name: effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "",
+          checkabi: "",
+          showbtcheck: true,
+        },
+      });
+    }
+  }
+  if (actor.type == "monster") {
+    actor.items.forEach((item) => {
+      if (item.name == game.i18n.localize("SW25.Config.MonRes"))
+        monres = true;
+      if (
+        item.system.label1 == game.i18n.localize("SW25.Config.MonHit") &&
+        item.system.label2 == game.i18n.localize("SW25.Config.MonDmg") &&
+        item.system.label3 == game.i18n.localize("SW25.Config.MonDge")
+      )
+        monwp = true;
+    });
+    if (!monres) {
+      itemData.push({
+        name: game.i18n.localize("SW25.Config.MonRes"),
+        type: "monsterability",
+        system: {
+          description: "",
+          usedice1: true,
+          label1: effectVitResMon || game.i18n.localize("SW25.Config.MonResVit"),
+          usefix1: true,
+          applycheck1: "-",
+          usedice2: true,
+          label2: effectMndResMon || game.i18n.localize("SW25.Config.MonResMnd"),
+          usefix2: true,
+          applycheck2: "-",
+        },
+      });
+    }
+    if (!monwp) {
+      itemData.push({
+        name: game.i18n.localize("SW25.Config.MonWp"),
+        type: "monsterability",
+        system: {
+          description: "",
+          usedice1: true,
+          label1: effectHitMon || game.i18n.localize("SW25.Config.MonHit"),
+          usefix1: true,
+          applycheck1: "-",
+          usedice2: true,
+          label2: effectDmgMon || game.i18n.localize("SW25.Config.MonDmg"),
+          usefix2: false,
+          applycheck2: "on",
+          usedice3: true,
+          label3: effectDodgeMon || game.i18n.localize("SW25.Config.MonDge"),
+          usefix3: true,
+          applycheck3: "-",
+        },
+      });
+    }
+  }
+
+    return itemData;
+}
+
 function registerDocumentHooks() {
   // preCreateActor hook
   Hooks.on("preCreateActor", (actor, options, userId) => {
@@ -785,126 +906,6 @@ function registerDocumentHooks() {
       game.user.isGM && game.user.id === game.users.activeGM?.id;
     if (!isActiveGM) return;
 
-    function getInitialItemData(actor) {
-    // Default item data
-    let itemData = [];
-    let resvit = false;
-    let resmnd = false;
-    let init = false;
-    let mknow = false;
-    let monres = false;
-    let monwp = false;
-    if (actor.type == "character") {
-      actor.items.forEach((item) => {
-        if (item.name == (effectVitResPC || game.i18n.localize("SW25.Config.ResVit")))
-          resvit = true;
-        if (item.name == (effectMndResPC || game.i18n.localize("SW25.Config.ResMnd")))
-          resmnd = true;
-        if (item.name == (effectInitPC || game.i18n.localize("SW25.Config.Init"))) init = true;
-        if (item.name == (effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"))) mknow = true;
-      });
-      if (!resvit) {
-        itemData.push({
-          name: effectVitResPC || game.i18n.localize("SW25.Config.ResVit"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "adv",
-            checkabi: "vit",
-            showbtcheck: true,
-          },
-        });
-      }
-      if (!resmnd) {
-        itemData.push({
-          name: effectMndResPC || game.i18n.localize("SW25.Config.ResMnd"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "adv",
-            checkabi: "mnd",
-            showbtcheck: true,
-          },
-        });
-      }
-      if (!init) {
-        itemData.push({
-          name: effectInitPC || game.i18n.localize("SW25.Config.Init"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "",
-            checkabi: "",
-            showbtcheck: true,
-          },
-        });
-      }
-      if (!mknow) {
-        itemData.push({
-          name: effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "",
-            checkabi: "",
-            showbtcheck: true,
-          },
-        });
-      }
-    }
-    if (actor.type == "monster") {
-      actor.items.forEach((item) => {
-        if (item.name == game.i18n.localize("SW25.Config.MonRes"))
-          monres = true;
-        if (
-          item.system.label1 == game.i18n.localize("SW25.Config.MonHit") &&
-          item.system.label2 == game.i18n.localize("SW25.Config.MonDmg") &&
-          item.system.label3 == game.i18n.localize("SW25.Config.MonDge")
-        )
-          monwp = true;
-      });
-      if (!monres) {
-        itemData.push({
-          name: game.i18n.localize("SW25.Config.MonRes"),
-          type: "monsterability",
-          system: {
-            description: "",
-            usedice1: true,
-            label1: effectVitResMon || game.i18n.localize("SW25.Config.MonResVit"),
-            usefix1: true,
-            applycheck1: "-",
-            usedice2: true,
-            label2: effectMndResMon || game.i18n.localize("SW25.Config.MonResMnd"),
-            usefix2: true,
-            applycheck2: "-",
-          },
-        });
-      }
-      if (!monwp) {
-        itemData.push({
-          name: game.i18n.localize("SW25.Config.MonWp"),
-          type: "monsterability",
-          system: {
-            description: "",
-            usedice1: true,
-            label1: effectHitMon || game.i18n.localize("SW25.Config.MonHit"),
-            usefix1: true,
-            applycheck1: "-",
-            usedice2: true,
-            label2: effectDmgMon || game.i18n.localize("SW25.Config.MonDmg"),
-            usefix2: false,
-            applycheck2: "on",
-            usedice3: true,
-            label3: effectDodgeMon || game.i18n.localize("SW25.Config.MonDge"),
-            usefix3: true,
-            applycheck3: "-",
-          },
-        });
-      }
-    }
-
-      return itemData;
-    }
     const itemData = getInitialItemData(actor);
 
     // Set default item
