@@ -571,13 +571,13 @@ export class SW25Actor extends Actor {
 
     // Make modifiy
     systemData.hp.max =
-      Number(systemData.hpbase) +
-      Number(systemData.hp.hpmod) +
-      Number(systemData.hp.efhpmod);
+      Number(systemData.hpbase || 0) +
+      Number(systemData.hp.hpmod || 0) +
+      Number(systemData.hp.efhpmod || 0);
     systemData.mp.max =
-      Number(systemData.mpbase) +
-      Number(systemData.mp.mpmod) +
-      Number(systemData.mp.efmpmod);
+      Number(systemData.mpbase || 0) +
+      Number(systemData.mp.mpmod || 0) +
+      Number(systemData.mp.efmpmod || 0);
     systemData.pp =
       Number(systemData.ppbase) +
       Number(systemData.attributes.ppmod) +

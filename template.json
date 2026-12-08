@@ -299,6 +299,8 @@
       "limited": false,
       "isgm": false,
       "udname": "",
+      "hpbase": 0,
+      "mpbase": 0,
       "ppbase": 0,
       "mppbase": 0,
       "pp": 0,
