@@ -886,6 +886,13 @@ function registerDocumentHooks() {
         : displayBars;
     }
 
+    const initialItems = getInitialItemData(actor);
+    if (initialItems.length) {
+      actor.updateSource({
+        items: [...actor.toObject().items, ...initialItems],
+      });
+    }
+
     // Update actor
     actor.updateSource({
       "prototypeToken.displayName": displayName,
