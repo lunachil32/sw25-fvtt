@@ -58,6 +58,7 @@ export let effectVitResPC,
 
 Hooks.once("init", async function () {
   registerSystemSettings();
+  registerDocumentHooks();
   registerGMRequestGateway();
   registerChatMessageEvents();
   // Add utility classes to the global game object so that they're more easily
@@ -565,8 +566,6 @@ Hooks.once("ready", async function () {
       rpt[power].push(ptValue);
     }
   });
-
-  registerDocumentHooks();
 
   // Custom chat command
   let customCommandModule = "_chatcommands";
