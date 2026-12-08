@@ -511,63 +511,6 @@ Hooks.once("ready", async function () {
   // Wait to register hotbar drop hook on ready so that modules could register earlier if they want to
   Hooks.on("hotbarDrop", (bar, data, slot) => createItemMacro(data, slot));
 
-  function registerSystemSettings() {
-  // Prepare gamesystem settings.
-  const effectNameSettings = [
-    ["effectVitResPC", (value) => (effectVitResPC = value)],
-    ["effectMndResPC", (value) => (effectMndResPC = value)],
-    ["effectInitPC", (value) => (effectInitPC = value)],
-    ["effectMKnowPC", (value) => (effectMKnowPC = value)],
-    ["effectVitResMon", (value) => (effectVitResMon = value)],
-    ["effectMndResMon", (value) => (effectMndResMon = value)],
-    ["effectHitMon", (value) => (effectHitMon = value)],
-    ["effectDmgMon", (value) => (effectDmgMon = value)],
-    ["effectDodgeMon", (value) => (effectDodgeMon = value)],
-    ["effectScpMon", (value) => (effectScpMon = value)],
-    ["effectCnpMon", (value) => (effectCnpMon = value)],
-    ["effectWzpMon", (value) => (effectWzpMon = value)],
-    ["effectPrpMon", (value) => (effectPrpMon = value)],
-    ["effectMtpMon", (value) => (effectMtpMon = value)],
-    ["effectFrpMon", (value) => (effectFrpMon = value)],
-    ["effectDrpMon", (value) => (effectDrpMon = value)],
-    ["effectDmpMon", (value) => (effectDmpMon = value)],
-    ["effectAbpMon", (value) => (effectAbpMon = value)],
-    ["effectBmpMon", (value) => (effectBmpMon = value)],
-  ];
-  for (const [key, setValue] of effectNameSettings) {
-    game.settings.register(game.system.id, key, {
-      name: game.i18n.localize(`SETTING.${key}.name`),
-      hint:
-        game.i18n.localize(`SETTING.${key}.hint`) +
-        game.i18n.localize(`SETTING.${key}.default`),
-      scope: "world",
-      config: true,
-      type: String,
-      default: game.i18n.localize(`SETTING.${key}.default`),
-      onChange: setValue,
-    });
-    setValue(game.settings.get(game.system.id, key));
-  }
-  game.settings.register(game.system.id, "fromCompendium", {
-    name: game.i18n.localize("SETTING.fromCompendium.name"),
-    hint: game.i18n.localize("SETTING.fromCompendium.hint"),
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(game.system.id, "defaultCharaAction", {
-    name: game.i18n.localize("SETTING.defaultCharaAction.name"),
-    hint: game.i18n.localize("SETTING.defaultCharaAction.hint"),
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    requiresReload: true,
-  });
-
-  }
   registerSystemSettings();
 
   // Prepare reference data from journal or compendium
@@ -987,6 +930,64 @@ Hooks.once("polyglot.init", (LanguageProvider) => {
  * @param {number} slot     The hotbar slot to use
  * @returns {Promise}
  */
+function registerSystemSettings() {
+  // Prepare gamesystem settings.
+  const effectNameSettings = [
+    ["effectVitResPC", (value) => (effectVitResPC = value)],
+    ["effectMndResPC", (value) => (effectMndResPC = value)],
+    ["effectInitPC", (value) => (effectInitPC = value)],
+    ["effectMKnowPC", (value) => (effectMKnowPC = value)],
+    ["effectVitResMon", (value) => (effectVitResMon = value)],
+    ["effectMndResMon", (value) => (effectMndResMon = value)],
+    ["effectHitMon", (value) => (effectHitMon = value)],
+    ["effectDmgMon", (value) => (effectDmgMon = value)],
+    ["effectDodgeMon", (value) => (effectDodgeMon = value)],
+    ["effectScpMon", (value) => (effectScpMon = value)],
+    ["effectCnpMon", (value) => (effectCnpMon = value)],
+    ["effectWzpMon", (value) => (effectWzpMon = value)],
+    ["effectPrpMon", (value) => (effectPrpMon = value)],
+    ["effectMtpMon", (value) => (effectMtpMon = value)],
+    ["effectFrpMon", (value) => (effectFrpMon = value)],
+    ["effectDrpMon", (value) => (effectDrpMon = value)],
+    ["effectDmpMon", (value) => (effectDmpMon = value)],
+    ["effectAbpMon", (value) => (effectAbpMon = value)],
+    ["effectBmpMon", (value) => (effectBmpMon = value)],
+  ];
+  for (const [key, setValue] of effectNameSettings) {
+    game.settings.register(game.system.id, key, {
+      name: game.i18n.localize(`SETTING.${key}.name`),
+      hint:
+        game.i18n.localize(`SETTING.${key}.hint`) +
+        game.i18n.localize(`SETTING.${key}.default`),
+      scope: "world",
+      config: true,
+      type: String,
+      default: game.i18n.localize(`SETTING.${key}.default`),
+      onChange: setValue,
+    });
+    setValue(game.settings.get(game.system.id, key));
+  }
+  game.settings.register(game.system.id, "fromCompendium", {
+    name: game.i18n.localize("SETTING.fromCompendium.name"),
+    hint: game.i18n.localize("SETTING.fromCompendium.hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    requiresReload: true,
+  });
+  game.settings.register(game.system.id, "defaultCharaAction", {
+    name: game.i18n.localize("SETTING.defaultCharaAction.name"),
+    hint: game.i18n.localize("SETTING.defaultCharaAction.hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    requiresReload: true,
+  });
+
+}
+
 async function createItemMacro(data, slot) {
   // First, determine if this is a valid owned item.
   if (data.type !== "Item") return;
