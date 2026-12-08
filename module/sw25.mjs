@@ -929,6 +929,14 @@ Hooks.once("polyglot.init", (LanguageProvider) => {
  * @param {number} slot     The hotbar slot to use
  * @returns {Promise}
  */
+function refreshPreparedDocuments() {
+  game.actors?.forEach((actor) => {
+    actor.reset();
+    actor.sheet?.render(false);
+  });
+  game.items?.forEach((item) => item.reset());
+}
+
 function registerSystemSettings() {
   // Prepare gamesystem settings.
   const effectNameSettings = [
@@ -962,7 +970,10 @@ function registerSystemSettings() {
       config: true,
       type: String,
       default: game.i18n.localize(`SETTING.${key}.default`),
-      onChange: setValue,
+      onChange: (value) => {
+        setValue(value);
+        refreshPreparedDocuments();
+      },
     });
     setValue(game.settings.get(game.system.id, key));
   }
