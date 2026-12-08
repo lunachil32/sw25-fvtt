@@ -795,16 +795,16 @@ function registerDocumentHooks() {
     let monwp = false;
     if (actor.type == "character") {
       actor.items.forEach((item) => {
-        if (item.name == game.i18n.localize("SW25.Config.ResVit"))
+        if (item.name == (effectVitResPC || game.i18n.localize("SW25.Config.ResVit")))
           resvit = true;
-        if (item.name == game.i18n.localize("SW25.Config.ResMnd"))
+        if (item.name == (effectMndResPC || game.i18n.localize("SW25.Config.ResMnd")))
           resmnd = true;
-        if (item.name == game.i18n.localize("SW25.Config.Init")) init = true;
-        if (item.name == game.i18n.localize("SW25.Config.MKnow")) mknow = true;
+        if (item.name == (effectInitPC || game.i18n.localize("SW25.Config.Init"))) init = true;
+        if (item.name == (effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"))) mknow = true;
       });
       if (!resvit) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.ResVit"),
+          name: effectVitResPC || game.i18n.localize("SW25.Config.ResVit"),
           type: "check",
           system: {
             description: "",
@@ -816,7 +816,7 @@ function registerDocumentHooks() {
       }
       if (!resmnd) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.ResMnd"),
+          name: effectMndResPC || game.i18n.localize("SW25.Config.ResMnd"),
           type: "check",
           system: {
             description: "",
@@ -828,7 +828,7 @@ function registerDocumentHooks() {
       }
       if (!init) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.Init"),
+          name: effectInitPC || game.i18n.localize("SW25.Config.Init"),
           type: "check",
           system: {
             description: "",
@@ -840,7 +840,7 @@ function registerDocumentHooks() {
       }
       if (!mknow) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.MKnow"),
+          name: effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"),
           type: "check",
           system: {
             description: "",
@@ -869,11 +869,11 @@ function registerDocumentHooks() {
           system: {
             description: "",
             usedice1: true,
-            label1: game.i18n.localize("SW25.Config.MonResVit"),
+            label1: effectVitResMon || game.i18n.localize("SW25.Config.MonResVit"),
             usefix1: true,
             applycheck1: "-",
             usedice2: true,
-            label2: game.i18n.localize("SW25.Config.MonResMnd"),
+            label2: effectMndResMon || game.i18n.localize("SW25.Config.MonResMnd"),
             usefix2: true,
             applycheck2: "-",
           },
@@ -886,15 +886,15 @@ function registerDocumentHooks() {
           system: {
             description: "",
             usedice1: true,
-            label1: game.i18n.localize("SW25.Config.MonHit"),
+            label1: effectHitMon || game.i18n.localize("SW25.Config.MonHit"),
             usefix1: true,
             applycheck1: "-",
             usedice2: true,
-            label2: game.i18n.localize("SW25.Config.MonDmg"),
+            label2: effectDmgMon || game.i18n.localize("SW25.Config.MonDmg"),
             usefix2: false,
             applycheck2: "on",
             usedice3: true,
-            label3: game.i18n.localize("SW25.Config.MonDge"),
+            label3: effectDodgeMon || game.i18n.localize("SW25.Config.MonDge"),
             usefix3: true,
             applycheck3: "-",
           },

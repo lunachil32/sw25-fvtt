@@ -92,9 +92,9 @@ export function prepareActorItems(context) {
       if (i.system.showbtcheck === true) {
         battlechecks.push(i);
       }
-      if (i.name === game.i18n.localize("SW25.Config.ResVit")){
+      if (i.name === (game.settings.get(game.system.id, "effectVitResPC") || game.i18n.localize("SW25.Config.ResVit"))){
         contentItem.vitRes = i;
-      } else if (i.name === game.i18n.localize("SW25.Config.ResMnd")){
+      } else if (i.name === (game.settings.get(game.system.id, "effectMndResPC") || game.i18n.localize("SW25.Config.ResMnd"))){
         contentItem.mndRes = i;
       }
     }
