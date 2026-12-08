@@ -78,9 +78,9 @@ function validEffect(effect) {
     typeof change === "object" &&
     typeof change.key === "string" &&
     change.key.startsWith("system.") &&
-    Number.isInteger(Number(change.mode)) &&
-    Number(change.mode) >= 0 &&
-    Number(change.mode) <= 5 &&
+    Number.isInteger(finiteNumber(change.mode)) &&
+    finiteNumber(change.mode) >= 0 &&
+    finiteNumber(change.mode) <= 5 &&
     ["string", "number", "boolean"].includes(typeof change.value)
   );
 }
