@@ -57,6 +57,8 @@ export let effectVitResPC,
 /* -------------------------------------------- */
 
 Hooks.once("init", async function () {
+  registerSystemSettings();
+  registerDocumentHooks();
   registerGMRequestGateway();
   registerChatMessageEvents();
   // Add utility classes to the global game object so that they're more easily
@@ -511,292 +513,6 @@ Hooks.once("ready", async function () {
   // Wait to register hotbar drop hook on ready so that modules could register earlier if they want to
   Hooks.on("hotbarDrop", (bar, data, slot) => createItemMacro(data, slot));
 
-  // Prepare gamesystem settings.
-  game.settings.register(game.system.id, "effectVitResPC", {
-    name: game.i18n.localize("SETTING.effectVitResPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectVitResPC.hint") +
-      game.i18n.localize("SETTING.effectVitResPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectVitResPC.default"),
-    onChange: (value) => {
-      effectVitResPC = value;
-    },
-  });
-  effectVitResPC = game.settings.get(game.system.id, "effectVitResPC");
-  game.settings.register(game.system.id, "effectMndResPC", {
-    name: game.i18n.localize("SETTING.effectMndResPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMndResPC.hint") +
-      game.i18n.localize("SETTING.effectMndResPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMndResPC.default"),
-    onChange: (value) => {
-      effectMndResPC = value;
-    },
-  });
-  effectMndResPC = game.settings.get(game.system.id, "effectMndResPC");
-  game.settings.register(game.system.id, "effectInitPC", {
-    name: game.i18n.localize("SETTING.effectInitPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectInitPC.hint") +
-      game.i18n.localize("SETTING.effectInitPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectInitPC.default"),
-    onChange: (value) => {
-      effectInitPC = value;
-    },
-  });
-  effectInitPC = game.settings.get(game.system.id, "effectInitPC");
-  game.settings.register(game.system.id, "effectMKnowPC", {
-    name: game.i18n.localize("SETTING.effectMKnowPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMKnowPC.hint") +
-      game.i18n.localize("SETTING.effectMKnowPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMKnowPC.default"),
-    onChange: (value) => {
-      effectMKnowPC = value;
-    },
-  });
-  effectMKnowPC = game.settings.get(game.system.id, "effectMKnowPC");
-  game.settings.register(game.system.id, "effectVitResMon", {
-    name: game.i18n.localize("SETTING.effectVitResMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectVitResMon.hint") +
-      game.i18n.localize("SETTING.effectVitResMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectVitResMon.default"),
-    onChange: (value) => {
-      effectVitResMon = value;
-    },
-  });
-  effectVitResMon = game.settings.get(game.system.id, "effectVitResMon");
-  game.settings.register(game.system.id, "effectMndResMon", {
-    name: game.i18n.localize("SETTING.effectMndResMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMndResMon.hint") +
-      game.i18n.localize("SETTING.effectMndResMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMndResMon.default"),
-    onChange: (value) => {
-      effectMndResMon = value;
-    },
-  });
-  effectMndResMon = game.settings.get(game.system.id, "effectMndResMon");
-  game.settings.register(game.system.id, "effectHitMon", {
-    name: game.i18n.localize("SETTING.effectHitMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectHitMon.hint") +
-      game.i18n.localize("SETTING.effectHitMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectHitMon.default"),
-    onChange: (value) => {
-      effectHitMon = value;
-    },
-  });
-  effectHitMon = game.settings.get(game.system.id, "effectHitMon");
-  game.settings.register(game.system.id, "effectDmgMon", {
-    name: game.i18n.localize("SETTING.effectDmgMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDmgMon.hint") +
-      game.i18n.localize("SETTING.effectDmgMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDmgMon.default"),
-    onChange: (value) => {
-      effectDmgMon = value;
-    },
-  });
-  effectDmgMon = game.settings.get(game.system.id, "effectDmgMon");
-  game.settings.register(game.system.id, "effectDodgeMon", {
-    name: game.i18n.localize("SETTING.effectDodgeMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDodgeMon.hint") +
-      game.i18n.localize("SETTING.effectDodgeMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDodgeMon.default"),
-    onChange: (value) => {
-      effectDodgeMon = value;
-    },
-  });
-  effectDodgeMon = game.settings.get(game.system.id, "effectDodgeMon");
-  game.settings.register(game.system.id, "effectScpMon", {
-    name: game.i18n.localize("SETTING.effectScpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectScpMon.hint") +
-      game.i18n.localize("SETTING.effectScpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectScpMon.default"),
-    onChange: (value) => {
-      effectScpMon = value;
-    },
-  });
-  effectScpMon = game.settings.get(game.system.id, "effectScpMon");
-  game.settings.register(game.system.id, "effectCnpMon", {
-    name: game.i18n.localize("SETTING.effectCnpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectCnpMon.hint") +
-      game.i18n.localize("SETTING.effectCnpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectCnpMon.default"),
-    onChange: (value) => {
-      effectCnpMon = value;
-    },
-  });
-  effectCnpMon = game.settings.get(game.system.id, "effectCnpMon");
-  game.settings.register(game.system.id, "effectWzpMon", {
-    name: game.i18n.localize("SETTING.effectWzpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectWzpMon.hint") +
-      game.i18n.localize("SETTING.effectWzpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectWzpMon.default"),
-    onChange: (value) => {
-      effectWzpMon = value;
-    },
-  });
-  effectWzpMon = game.settings.get(game.system.id, "effectWzpMon");
-  game.settings.register(game.system.id, "effectPrpMon", {
-    name: game.i18n.localize("SETTING.effectPrpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectPrpMon.hint") +
-      game.i18n.localize("SETTING.effectPrpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectPrpMon.default"),
-    onChange: (value) => {
-      effectPrpMon = value;
-    },
-  });
-  effectPrpMon = game.settings.get(game.system.id, "effectPrpMon");
-  game.settings.register(game.system.id, "effectMtpMon", {
-    name: game.i18n.localize("SETTING.effectMtpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMtpMon.hint") +
-      game.i18n.localize("SETTING.effectMtpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMtpMon.default"),
-    onChange: (value) => {
-      effectMtpMon = value;
-    },
-  });
-  effectMtpMon = game.settings.get(game.system.id, "effectMtpMon");
-  game.settings.register(game.system.id, "effectFrpMon", {
-    name: game.i18n.localize("SETTING.effectFrpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectFrpMon.hint") +
-      game.i18n.localize("SETTING.effectFrpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectFrpMon.default"),
-    onChange: (value) => {
-      effectFrpMon = value;
-    },
-  });
-  effectFrpMon = game.settings.get(game.system.id, "effectFrpMon");
-  game.settings.register(game.system.id, "effectDrpMon", {
-    name: game.i18n.localize("SETTING.effectDrpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDrpMon.hint") +
-      game.i18n.localize("SETTING.effectDrpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDrpMon.default"),
-    onChange: (value) => {
-      effectDrpMon = value;
-    },
-  });
-  effectDrpMon = game.settings.get(game.system.id, "effectDrpMon");
-  game.settings.register(game.system.id, "effectDmpMon", {
-    name: game.i18n.localize("SETTING.effectDmpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDmpMon.hint") +
-      game.i18n.localize("SETTING.effectDmpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDmpMon.default"),
-    onChange: (value) => {
-      effectDmpMon = value;
-    },
-  });
-  effectDmpMon = game.settings.get(game.system.id, "effectDmpMon");
-  game.settings.register(game.system.id, "effectAbpMon", {
-    name: game.i18n.localize("SETTING.effectAbpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectAbpMon.hint") +
-      game.i18n.localize("SETTING.effectAbpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectAbpMon.default"),
-    onChange: (value) => {
-      effectAbpMon = value;
-    },
-  });
-  effectAbpMon = game.settings.get(game.system.id, "effectAbpMon");
-  game.settings.register(game.system.id, "effectBmpMon", {
-    name: game.i18n.localize("SETTING.effectBmpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectBmpMon.hint") +
-      game.i18n.localize("SETTING.effectBmpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectBmpMon.default"),
-    onChange: (value) => {
-      effectBmpMon = value;
-    },
-  });
-  effectBmpMon = game.settings.get(game.system.id, "effectBmpMon");
-  game.settings.register(game.system.id, "fromCompendium", {
-    name: game.i18n.localize("SETTING.fromCompendium.name"),
-    hint: game.i18n.localize("SETTING.fromCompendium.hint"),
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    requiresReload: true,
-  });
-  game.settings.register(game.system.id, "defaultCharaAction", {
-    name: game.i18n.localize("SETTING.defaultCharaAction.name"),
-    hint: game.i18n.localize("SETTING.defaultCharaAction.hint"),
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    requiresReload: true,
-  });
-
   // Prepare reference data from journal or compendium
   const entryName = "Reference Data";
 
@@ -851,6 +567,126 @@ Hooks.once("ready", async function () {
     }
   });
 
+  // Custom chat command
+  let customCommandModule = "_chatcommands";
+  let chatcommands =
+    game.modules.has(customCommandModule) &&
+    game.modules.get(customCommandModule).active;
+  if (chatcommands) {
+    console.log("Enable custom chat commands");
+    game.chatCommands.register({
+      name: "/powerroll",
+      aliases: [
+        "/powroll",
+        "/powr",
+        "/rollpower",
+        "/rollpow",
+        "/rpow",
+        "/rp",
+        "/pow",
+      ],
+      module: "_chatcommands",
+      description: "Roll power table.",
+      icon: "<i class='fas fa-dice-d6'></i>",
+      callback: async (chat, parameters, messageData) => {
+        let command = "/powerroll";
+        await customCommand(command, messageData, parameters);
+        return;
+      },
+    });
+  } else {
+    console.log("Disable custom chat commands");
+  }
+
+  // Load language from Compendium for Polyglot
+  let polyglotmodule = "polyglot";
+  let polyglot =
+    game.modules.has(polyglotmodule) && game.modules.get(polyglotmodule).active;
+  if (polyglot) {
+    let fromCompendium = game.settings.get(game.system.id, "fromCompendium");
+    if (fromCompendium) {
+      await game.polyglot.languageProvider.getLanguages(fromCompendium);
+    }
+  }
+});
+
+// SceneControl Hook
+Hooks.on("getSceneControlButtons", function (controls) {
+  const rollRequestBtn = {
+    name: "rollRequest(Skill)",
+    title: game.i18n.localize("SETTING.rollRequest"),
+    icon: "fas fa-dice-d6",
+    visible: game.user.isGM,
+    onClick: () => {
+      rollreq();
+    },
+    button: true,
+  };
+  const isV13Plus = foundry.utils.isNewerVersion(game.version, "13");
+  // v13 or newer
+  if (isV13Plus) {
+    if (!controls.tokens.tools) controls.tokens.tools = {};
+    controls.tokens.tools[rollRequestBtn.name] = rollRequestBtn;
+  }
+  // v12 or older
+  else {
+    if (controls[0] && controls[0].tools) {
+      const existingButton = controls[0].tools.find(
+        (tool) => tool.name === rollRequestBtn.name
+      );
+      if (!existingButton) {
+        controls[0].tools.push(rollRequestBtn);
+      }
+    }
+  }
+});
+
+// textarea edit hook
+Hooks.on("renderSW25ActorSheet", (app, html, data) => {
+  html.find(".textarea-editor").on("blur", async (event) => {
+    const textarea = $(event.currentTarget);
+    const path = "system." + textarea.data("path");
+    const displaypath = "system.display" + textarea.data("path");
+    const content = textarea.val();
+    const displaycontent = content.replace(/\n/g, "<br>");
+    const updateData = {};
+    updateData[path] = content;
+    updateData[displaypath] = displaycontent;
+    await app.object.update(updateData);
+  });
+});
+Hooks.on("renderSW25ItemSheet", (app, html, data) => {
+  html.find(".textarea-editor").on("blur", async (event) => {
+    const textarea = $(event.currentTarget);
+    const path = "system." + textarea.data("path");
+    const displaypath = "system.display" + textarea.data("path");
+    const content = textarea.val();
+    const displaycontent = content.replace(/\n/g, "<br>");
+    const updateData = {};
+    updateData[path] = content;
+    updateData[displaypath] = displaycontent;
+    await app.object.update(updateData);
+  });
+});
+
+// Polyglot support
+Hooks.once("polyglot.init", (LanguageProvider) => {
+  const SW25LanguageProvider = preparePolyglot(LanguageProvider);
+  game.polyglot.api.registerSystem(SW25LanguageProvider);
+});
+
+/* -------------------------------------------- */
+/*  Hotbar Macros                               */
+/* -------------------------------------------- */
+
+/**
+ * Create a Macro from an Item drop.
+ * Get an existing item macro if one exists, otherwise create a new one.
+ * @param {Object} data     The dropped data
+ * @param {number} slot     The hotbar slot to use
+ * @returns {Promise}
+ */
+function registerDocumentHooks() {
   // preCreateActor hook
   Hooks.on("preCreateActor", (actor, options, userId) => {
     // Set default token
@@ -959,16 +795,16 @@ Hooks.once("ready", async function () {
     let monwp = false;
     if (actor.type == "character") {
       actor.items.forEach((item) => {
-        if (item.name == game.i18n.localize("SW25.Config.ResVit"))
+        if (item.name == (effectVitResPC || game.i18n.localize("SW25.Config.ResVit")))
           resvit = true;
-        if (item.name == game.i18n.localize("SW25.Config.ResMnd"))
+        if (item.name == (effectMndResPC || game.i18n.localize("SW25.Config.ResMnd")))
           resmnd = true;
-        if (item.name == game.i18n.localize("SW25.Config.Init")) init = true;
-        if (item.name == game.i18n.localize("SW25.Config.MKnow")) mknow = true;
+        if (item.name == (effectInitPC || game.i18n.localize("SW25.Config.Init"))) init = true;
+        if (item.name == (effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"))) mknow = true;
       });
       if (!resvit) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.ResVit"),
+          name: effectVitResPC || game.i18n.localize("SW25.Config.ResVit"),
           type: "check",
           system: {
             description: "",
@@ -980,7 +816,7 @@ Hooks.once("ready", async function () {
       }
       if (!resmnd) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.ResMnd"),
+          name: effectMndResPC || game.i18n.localize("SW25.Config.ResMnd"),
           type: "check",
           system: {
             description: "",
@@ -992,7 +828,7 @@ Hooks.once("ready", async function () {
       }
       if (!init) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.Init"),
+          name: effectInitPC || game.i18n.localize("SW25.Config.Init"),
           type: "check",
           system: {
             description: "",
@@ -1004,7 +840,7 @@ Hooks.once("ready", async function () {
       }
       if (!mknow) {
         itemData.push({
-          name: game.i18n.localize("SW25.Config.MKnow"),
+          name: effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"),
           type: "check",
           system: {
             description: "",
@@ -1033,11 +869,11 @@ Hooks.once("ready", async function () {
           system: {
             description: "",
             usedice1: true,
-            label1: game.i18n.localize("SW25.Config.MonResVit"),
+            label1: effectVitResMon || game.i18n.localize("SW25.Config.MonResVit"),
             usefix1: true,
             applycheck1: "-",
             usedice2: true,
-            label2: game.i18n.localize("SW25.Config.MonResMnd"),
+            label2: effectMndResMon || game.i18n.localize("SW25.Config.MonResMnd"),
             usefix2: true,
             applycheck2: "-",
           },
@@ -1050,15 +886,15 @@ Hooks.once("ready", async function () {
           system: {
             description: "",
             usedice1: true,
-            label1: game.i18n.localize("SW25.Config.MonHit"),
+            label1: effectHitMon || game.i18n.localize("SW25.Config.MonHit"),
             usefix1: true,
             applycheck1: "-",
             usedice2: true,
-            label2: game.i18n.localize("SW25.Config.MonDmg"),
+            label2: effectDmgMon || game.i18n.localize("SW25.Config.MonDmg"),
             usefix2: false,
             applycheck2: "on",
             usedice3: true,
-            label3: game.i18n.localize("SW25.Config.MonDge"),
+            label3: effectDodgeMon || game.i18n.localize("SW25.Config.MonDge"),
             usefix3: true,
             applycheck3: "-",
           },
@@ -1069,37 +905,6 @@ Hooks.once("ready", async function () {
     // Set default item
     let item = await Item.create(itemData, { parent: actor });
   });
-
-  // Custom chat command
-  let customCommandModule = "_chatcommands";
-  let chatcommands =
-    game.modules.has(customCommandModule) &&
-    game.modules.get(customCommandModule).active;
-  if (chatcommands) {
-    console.log("Enable custom chat commands");
-    game.chatCommands.register({
-      name: "/powerroll",
-      aliases: [
-        "/powroll",
-        "/powr",
-        "/rollpower",
-        "/rollpow",
-        "/rpow",
-        "/rp",
-        "/pow",
-      ],
-      module: "_chatcommands",
-      description: "Roll power table.",
-      icon: "<i class='fas fa-dice-d6'></i>",
-      callback: async (chat, parameters, messageData) => {
-        let command = "/powerroll";
-        await customCommand(command, messageData, parameters);
-        return;
-      },
-    });
-  } else {
-    console.log("Disable custom chat commands");
-  }
 
   // Item update hook
   Hooks.on("updateItem", async (item, updateData, options, userId) => {
@@ -1126,94 +931,77 @@ Hooks.once("ready", async function () {
     }
   });
 
-  // Load language from Compendium for Polyglot
-  let polyglotmodule = "polyglot";
-  let polyglot =
-    game.modules.has(polyglotmodule) && game.modules.get(polyglotmodule).active;
-  if (polyglot) {
-    let fromCompendium = game.settings.get(game.system.id, "fromCompendium");
-    if (fromCompendium) {
-      await game.polyglot.languageProvider.getLanguages(fromCompendium);
-    }
-  }
-});
+}
 
-// SceneControl Hook
-Hooks.on("getSceneControlButtons", function (controls) {
-  const rollRequestBtn = {
-    name: "rollRequest(Skill)",
-    title: game.i18n.localize("SETTING.rollRequest"),
-    icon: "fas fa-dice-d6",
-    visible: game.user.isGM,
-    onClick: () => {
-      rollreq();
-    },
-    button: true,
-  };
-  const isV13Plus = foundry.utils.isNewerVersion(game.version, "13");
-  // v13 or newer
-  if (isV13Plus) {
-    if (!controls.tokens.tools) controls.tokens.tools = {};
-    controls.tokens.tools[rollRequestBtn.name] = rollRequestBtn;
-  }
-  // v12 or older
-  else {
-    if (controls[0] && controls[0].tools) {
-      const existingButton = controls[0].tools.find(
-        (tool) => tool.name === rollRequestBtn.name
-      );
-      if (!existingButton) {
-        controls[0].tools.push(rollRequestBtn);
-      }
-    }
-  }
-});
-
-// textarea edit hook
-Hooks.on("renderSW25ActorSheet", (app, html, data) => {
-  html.find(".textarea-editor").on("blur", async (event) => {
-    const textarea = $(event.currentTarget);
-    const path = "system." + textarea.data("path");
-    const displaypath = "system.display" + textarea.data("path");
-    const content = textarea.val();
-    const displaycontent = content.replace(/\n/g, "<br>");
-    const updateData = {};
-    updateData[path] = content;
-    updateData[displaypath] = displaycontent;
-    await app.object.update(updateData);
+function refreshPreparedDocuments() {
+  game.actors?.forEach((actor) => {
+    actor.reset();
+    actor.sheet?.render(false);
   });
-});
-Hooks.on("renderSW25ItemSheet", (app, html, data) => {
-  html.find(".textarea-editor").on("blur", async (event) => {
-    const textarea = $(event.currentTarget);
-    const path = "system." + textarea.data("path");
-    const displaypath = "system.display" + textarea.data("path");
-    const content = textarea.val();
-    const displaycontent = content.replace(/\n/g, "<br>");
-    const updateData = {};
-    updateData[path] = content;
-    updateData[displaypath] = displaycontent;
-    await app.object.update(updateData);
+  game.items?.forEach((item) => item.reset());
+}
+
+function registerSystemSettings() {
+  // Prepare gamesystem settings.
+  const effectNameSettings = [
+    ["effectVitResPC", (value) => (effectVitResPC = value)],
+    ["effectMndResPC", (value) => (effectMndResPC = value)],
+    ["effectInitPC", (value) => (effectInitPC = value)],
+    ["effectMKnowPC", (value) => (effectMKnowPC = value)],
+    ["effectVitResMon", (value) => (effectVitResMon = value)],
+    ["effectMndResMon", (value) => (effectMndResMon = value)],
+    ["effectHitMon", (value) => (effectHitMon = value)],
+    ["effectDmgMon", (value) => (effectDmgMon = value)],
+    ["effectDodgeMon", (value) => (effectDodgeMon = value)],
+    ["effectScpMon", (value) => (effectScpMon = value)],
+    ["effectCnpMon", (value) => (effectCnpMon = value)],
+    ["effectWzpMon", (value) => (effectWzpMon = value)],
+    ["effectPrpMon", (value) => (effectPrpMon = value)],
+    ["effectMtpMon", (value) => (effectMtpMon = value)],
+    ["effectFrpMon", (value) => (effectFrpMon = value)],
+    ["effectDrpMon", (value) => (effectDrpMon = value)],
+    ["effectDmpMon", (value) => (effectDmpMon = value)],
+    ["effectAbpMon", (value) => (effectAbpMon = value)],
+    ["effectBmpMon", (value) => (effectBmpMon = value)],
+  ];
+  for (const [key, setValue] of effectNameSettings) {
+    game.settings.register(game.system.id, key, {
+      name: game.i18n.localize(`SETTING.${key}.name`),
+      hint:
+        game.i18n.localize(`SETTING.${key}.hint`) +
+        game.i18n.localize(`SETTING.${key}.default`),
+      scope: "world",
+      config: true,
+      type: String,
+      default: game.i18n.localize(`SETTING.${key}.default`),
+      onChange: (value) => {
+        setValue(value);
+        refreshPreparedDocuments();
+      },
+    });
+    setValue(game.settings.get(game.system.id, key));
+  }
+  game.settings.register(game.system.id, "fromCompendium", {
+    name: game.i18n.localize("SETTING.fromCompendium.name"),
+    hint: game.i18n.localize("SETTING.fromCompendium.hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    requiresReload: true,
   });
-});
+  game.settings.register(game.system.id, "defaultCharaAction", {
+    name: game.i18n.localize("SETTING.defaultCharaAction.name"),
+    hint: game.i18n.localize("SETTING.defaultCharaAction.hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    requiresReload: true,
+  });
 
-// Polyglot support
-Hooks.once("polyglot.init", (LanguageProvider) => {
-  const SW25LanguageProvider = preparePolyglot(LanguageProvider);
-  game.polyglot.api.registerSystem(SW25LanguageProvider);
-});
+}
 
-/* -------------------------------------------- */
-/*  Hotbar Macros                               */
-/* -------------------------------------------- */
-
-/**
- * Create a Macro from an Item drop.
- * Get an existing item macro if one exists, otherwise create a new one.
- * @param {Object} data     The dropped data
- * @param {number} slot     The hotbar slot to use
- * @returns {Promise}
- */
 async function createItemMacro(data, slot) {
   // First, determine if this is a valid owned item.
   if (data.type !== "Item") return;

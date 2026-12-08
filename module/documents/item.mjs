@@ -468,8 +468,8 @@ export class SW25Item extends Item {
       else systemData.efallscmod = 0;
       if (
         actorData.effect.allac &&
-        itemData.name != game.i18n.localize("SW25.Config.ResVit") &&
-        itemData.name != game.i18n.localize("SW25.Config.ResMnd") &&
+        itemData.name != effectVitResPC &&
+        itemData.name != effectMndResPC &&
         itemData.name != game.i18n.localize("SW25.Config.Death")
       )
         systemData.efallacmod = Number(actorData.effect.allac);
