@@ -512,272 +512,41 @@ Hooks.once("ready", async function () {
   Hooks.on("hotbarDrop", (bar, data, slot) => createItemMacro(data, slot));
 
   // Prepare gamesystem settings.
-  game.settings.register(game.system.id, "effectVitResPC", {
-    name: game.i18n.localize("SETTING.effectVitResPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectVitResPC.hint") +
-      game.i18n.localize("SETTING.effectVitResPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectVitResPC.default"),
-    onChange: (value) => {
-      effectVitResPC = value;
-    },
-  });
-  effectVitResPC = game.settings.get(game.system.id, "effectVitResPC");
-  game.settings.register(game.system.id, "effectMndResPC", {
-    name: game.i18n.localize("SETTING.effectMndResPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMndResPC.hint") +
-      game.i18n.localize("SETTING.effectMndResPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMndResPC.default"),
-    onChange: (value) => {
-      effectMndResPC = value;
-    },
-  });
-  effectMndResPC = game.settings.get(game.system.id, "effectMndResPC");
-  game.settings.register(game.system.id, "effectInitPC", {
-    name: game.i18n.localize("SETTING.effectInitPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectInitPC.hint") +
-      game.i18n.localize("SETTING.effectInitPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectInitPC.default"),
-    onChange: (value) => {
-      effectInitPC = value;
-    },
-  });
-  effectInitPC = game.settings.get(game.system.id, "effectInitPC");
-  game.settings.register(game.system.id, "effectMKnowPC", {
-    name: game.i18n.localize("SETTING.effectMKnowPC.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMKnowPC.hint") +
-      game.i18n.localize("SETTING.effectMKnowPC.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMKnowPC.default"),
-    onChange: (value) => {
-      effectMKnowPC = value;
-    },
-  });
-  effectMKnowPC = game.settings.get(game.system.id, "effectMKnowPC");
-  game.settings.register(game.system.id, "effectVitResMon", {
-    name: game.i18n.localize("SETTING.effectVitResMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectVitResMon.hint") +
-      game.i18n.localize("SETTING.effectVitResMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectVitResMon.default"),
-    onChange: (value) => {
-      effectVitResMon = value;
-    },
-  });
-  effectVitResMon = game.settings.get(game.system.id, "effectVitResMon");
-  game.settings.register(game.system.id, "effectMndResMon", {
-    name: game.i18n.localize("SETTING.effectMndResMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMndResMon.hint") +
-      game.i18n.localize("SETTING.effectMndResMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMndResMon.default"),
-    onChange: (value) => {
-      effectMndResMon = value;
-    },
-  });
-  effectMndResMon = game.settings.get(game.system.id, "effectMndResMon");
-  game.settings.register(game.system.id, "effectHitMon", {
-    name: game.i18n.localize("SETTING.effectHitMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectHitMon.hint") +
-      game.i18n.localize("SETTING.effectHitMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectHitMon.default"),
-    onChange: (value) => {
-      effectHitMon = value;
-    },
-  });
-  effectHitMon = game.settings.get(game.system.id, "effectHitMon");
-  game.settings.register(game.system.id, "effectDmgMon", {
-    name: game.i18n.localize("SETTING.effectDmgMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDmgMon.hint") +
-      game.i18n.localize("SETTING.effectDmgMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDmgMon.default"),
-    onChange: (value) => {
-      effectDmgMon = value;
-    },
-  });
-  effectDmgMon = game.settings.get(game.system.id, "effectDmgMon");
-  game.settings.register(game.system.id, "effectDodgeMon", {
-    name: game.i18n.localize("SETTING.effectDodgeMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDodgeMon.hint") +
-      game.i18n.localize("SETTING.effectDodgeMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDodgeMon.default"),
-    onChange: (value) => {
-      effectDodgeMon = value;
-    },
-  });
-  effectDodgeMon = game.settings.get(game.system.id, "effectDodgeMon");
-  game.settings.register(game.system.id, "effectScpMon", {
-    name: game.i18n.localize("SETTING.effectScpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectScpMon.hint") +
-      game.i18n.localize("SETTING.effectScpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectScpMon.default"),
-    onChange: (value) => {
-      effectScpMon = value;
-    },
-  });
-  effectScpMon = game.settings.get(game.system.id, "effectScpMon");
-  game.settings.register(game.system.id, "effectCnpMon", {
-    name: game.i18n.localize("SETTING.effectCnpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectCnpMon.hint") +
-      game.i18n.localize("SETTING.effectCnpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectCnpMon.default"),
-    onChange: (value) => {
-      effectCnpMon = value;
-    },
-  });
-  effectCnpMon = game.settings.get(game.system.id, "effectCnpMon");
-  game.settings.register(game.system.id, "effectWzpMon", {
-    name: game.i18n.localize("SETTING.effectWzpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectWzpMon.hint") +
-      game.i18n.localize("SETTING.effectWzpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectWzpMon.default"),
-    onChange: (value) => {
-      effectWzpMon = value;
-    },
-  });
-  effectWzpMon = game.settings.get(game.system.id, "effectWzpMon");
-  game.settings.register(game.system.id, "effectPrpMon", {
-    name: game.i18n.localize("SETTING.effectPrpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectPrpMon.hint") +
-      game.i18n.localize("SETTING.effectPrpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectPrpMon.default"),
-    onChange: (value) => {
-      effectPrpMon = value;
-    },
-  });
-  effectPrpMon = game.settings.get(game.system.id, "effectPrpMon");
-  game.settings.register(game.system.id, "effectMtpMon", {
-    name: game.i18n.localize("SETTING.effectMtpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectMtpMon.hint") +
-      game.i18n.localize("SETTING.effectMtpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectMtpMon.default"),
-    onChange: (value) => {
-      effectMtpMon = value;
-    },
-  });
-  effectMtpMon = game.settings.get(game.system.id, "effectMtpMon");
-  game.settings.register(game.system.id, "effectFrpMon", {
-    name: game.i18n.localize("SETTING.effectFrpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectFrpMon.hint") +
-      game.i18n.localize("SETTING.effectFrpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectFrpMon.default"),
-    onChange: (value) => {
-      effectFrpMon = value;
-    },
-  });
-  effectFrpMon = game.settings.get(game.system.id, "effectFrpMon");
-  game.settings.register(game.system.id, "effectDrpMon", {
-    name: game.i18n.localize("SETTING.effectDrpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDrpMon.hint") +
-      game.i18n.localize("SETTING.effectDrpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDrpMon.default"),
-    onChange: (value) => {
-      effectDrpMon = value;
-    },
-  });
-  effectDrpMon = game.settings.get(game.system.id, "effectDrpMon");
-  game.settings.register(game.system.id, "effectDmpMon", {
-    name: game.i18n.localize("SETTING.effectDmpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectDmpMon.hint") +
-      game.i18n.localize("SETTING.effectDmpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectDmpMon.default"),
-    onChange: (value) => {
-      effectDmpMon = value;
-    },
-  });
-  effectDmpMon = game.settings.get(game.system.id, "effectDmpMon");
-  game.settings.register(game.system.id, "effectAbpMon", {
-    name: game.i18n.localize("SETTING.effectAbpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectAbpMon.hint") +
-      game.i18n.localize("SETTING.effectAbpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectAbpMon.default"),
-    onChange: (value) => {
-      effectAbpMon = value;
-    },
-  });
-  effectAbpMon = game.settings.get(game.system.id, "effectAbpMon");
-  game.settings.register(game.system.id, "effectBmpMon", {
-    name: game.i18n.localize("SETTING.effectBmpMon.name"),
-    hint:
-      game.i18n.localize("SETTING.effectBmpMon.hint") +
-      game.i18n.localize("SETTING.effectBmpMon.default"),
-    scope: "world",
-    config: true,
-    type: String,
-    default: game.i18n.localize("SETTING.effectBmpMon.default"),
-    onChange: (value) => {
-      effectBmpMon = value;
-    },
-  });
-  effectBmpMon = game.settings.get(game.system.id, "effectBmpMon");
+  const effectNameSettings = [
+    ["effectVitResPC", (value) => (effectVitResPC = value)],
+    ["effectMndResPC", (value) => (effectMndResPC = value)],
+    ["effectInitPC", (value) => (effectInitPC = value)],
+    ["effectMKnowPC", (value) => (effectMKnowPC = value)],
+    ["effectVitResMon", (value) => (effectVitResMon = value)],
+    ["effectMndResMon", (value) => (effectMndResMon = value)],
+    ["effectHitMon", (value) => (effectHitMon = value)],
+    ["effectDmgMon", (value) => (effectDmgMon = value)],
+    ["effectDodgeMon", (value) => (effectDodgeMon = value)],
+    ["effectScpMon", (value) => (effectScpMon = value)],
+    ["effectCnpMon", (value) => (effectCnpMon = value)],
+    ["effectWzpMon", (value) => (effectWzpMon = value)],
+    ["effectPrpMon", (value) => (effectPrpMon = value)],
+    ["effectMtpMon", (value) => (effectMtpMon = value)],
+    ["effectFrpMon", (value) => (effectFrpMon = value)],
+    ["effectDrpMon", (value) => (effectDrpMon = value)],
+    ["effectDmpMon", (value) => (effectDmpMon = value)],
+    ["effectAbpMon", (value) => (effectAbpMon = value)],
+    ["effectBmpMon", (value) => (effectBmpMon = value)],
+  ];
+  for (const [key, setValue] of effectNameSettings) {
+    game.settings.register(game.system.id, key, {
+      name: game.i18n.localize(`SETTING.${key}.name`),
+      hint:
+        game.i18n.localize(`SETTING.${key}.hint`) +
+        game.i18n.localize(`SETTING.${key}.default`),
+      scope: "world",
+      config: true,
+      type: String,
+      default: game.i18n.localize(`SETTING.${key}.default`),
+      onChange: setValue,
+    });
+    setValue(game.settings.get(game.system.id, key));
+  }
   game.settings.register(game.system.id, "fromCompendium", {
     name: game.i18n.localize("SETTING.fromCompendium.name"),
     hint: game.i18n.localize("SETTING.fromCompendium.hint"),
