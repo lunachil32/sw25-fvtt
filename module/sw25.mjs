@@ -57,7 +57,6 @@ export let effectVitResPC,
 /* -------------------------------------------- */
 
 Hooks.once("init", async function () {
-  registerSystemSettings();
   registerDocumentHooks();
   registerGMRequestGateway();
   registerChatMessageEvents();
@@ -159,6 +158,8 @@ Hooks.once("init", async function () {
   return preloadHandlebarsTemplates();
 });
 
+Hooks.once("i18nInit", registerSystemSettings);
+
 /**
  * migration hook.
  */
@@ -177,6 +178,25 @@ Hooks.once("ready", async () => {
       await Migrator.migrateWorld(storedVersion, currentVersion);
       await game.settings.set(game.system.id, "systemMigrationVersion", currentVersion);
       ui.notifications.info(game.i18n.localize("SW25.CompleteMigration"));
+    }
+  }
+});
+
+Hooks.once("ready", async () => {
+  if (game.user.id !== game.users.activeGM?.id) return;
+  for (const actor of game.actors) {
+    const initialItems = getInitialItemData(actor);
+    if (initialItems.length) {
+      await Item.create(initialItems, { parent: actor });
+    }
+  }
+});
+
+Hooks.once("ready", async () => {
+  if (game.user.id !== game.users.activeGM?.id) return;
+  for (const actor of game.actors) {
+    for (const item of actor.items) {
+      await syncItemEffects(item);
     }
   }
 });
@@ -686,6 +706,127 @@ Hooks.once("polyglot.init", (LanguageProvider) => {
  * @param {number} slot     The hotbar slot to use
  * @returns {Promise}
  */
+function getInitialItemData(actor) {
+  // Default item data
+  let itemData = [];
+  let resvit = false;
+  let resmnd = false;
+  let init = false;
+  let mknow = false;
+  let monres = false;
+  let monwp = false;
+  if (actor.type == "character") {
+    actor.items.forEach((item) => {
+      if (item.name == (effectVitResPC || game.i18n.localize("SW25.Config.ResVit")))
+        resvit = true;
+      if (item.name == (effectMndResPC || game.i18n.localize("SW25.Config.ResMnd")))
+        resmnd = true;
+      if (item.name == (effectInitPC || game.i18n.localize("SW25.Config.Init"))) init = true;
+      if (item.name == (effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"))) mknow = true;
+    });
+    if (!resvit) {
+      itemData.push({
+        name: effectVitResPC || game.i18n.localize("SW25.Config.ResVit"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "adv",
+          checkabi: "vit",
+          showbtcheck: true,
+        },
+      });
+    }
+    if (!resmnd) {
+      itemData.push({
+        name: effectMndResPC || game.i18n.localize("SW25.Config.ResMnd"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "adv",
+          checkabi: "mnd",
+          showbtcheck: true,
+        },
+      });
+    }
+    if (!init) {
+      itemData.push({
+        name: effectInitPC || game.i18n.localize("SW25.Config.Init"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "",
+          checkabi: "",
+          showbtcheck: true,
+        },
+      });
+    }
+    if (!mknow) {
+      itemData.push({
+        name: effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"),
+        type: "check",
+        system: {
+          description: "",
+          checkskill: "",
+          checkabi: "",
+          showbtcheck: true,
+        },
+      });
+    }
+  }
+  if (actor.type == "monster") {
+    actor.items.forEach((item) => {
+      if (item.name == game.i18n.localize("SW25.Config.MonRes"))
+        monres = true;
+      if (
+        item.system.label1 == game.i18n.localize("SW25.Config.MonHit") &&
+        item.system.label2 == game.i18n.localize("SW25.Config.MonDmg") &&
+        item.system.label3 == game.i18n.localize("SW25.Config.MonDge")
+      )
+        monwp = true;
+    });
+    if (!monres) {
+      itemData.push({
+        name: game.i18n.localize("SW25.Config.MonRes"),
+        type: "monsterability",
+        system: {
+          description: "",
+          usedice1: true,
+          label1: effectVitResMon || game.i18n.localize("SW25.Config.MonResVit"),
+          usefix1: true,
+          applycheck1: "-",
+          usedice2: true,
+          label2: effectMndResMon || game.i18n.localize("SW25.Config.MonResMnd"),
+          usefix2: true,
+          applycheck2: "-",
+        },
+      });
+    }
+    if (!monwp) {
+      itemData.push({
+        name: game.i18n.localize("SW25.Config.MonWp"),
+        type: "monsterability",
+        system: {
+          description: "",
+          usedice1: true,
+          label1: effectHitMon || game.i18n.localize("SW25.Config.MonHit"),
+          usefix1: true,
+          applycheck1: "-",
+          usedice2: true,
+          label2: effectDmgMon || game.i18n.localize("SW25.Config.MonDmg"),
+          usefix2: false,
+          applycheck2: "on",
+          usedice3: true,
+          label3: effectDodgeMon || game.i18n.localize("SW25.Config.MonDge"),
+          usefix3: true,
+          applycheck3: "-",
+        },
+      });
+    }
+  }
+
+  return itemData;
+}
+
 function registerDocumentHooks() {
   // preCreateActor hook
   Hooks.on("preCreateActor", (actor, options, userId) => {
@@ -765,6 +906,13 @@ function registerDocumentHooks() {
         : displayBars;
     }
 
+    const initialItems = getInitialItemData(actor);
+    if (initialItems.length) {
+      actor.updateSource({
+        items: [...actor.toObject().items, ...initialItems],
+      });
+    }
+
     // Update actor
     actor.updateSource({
       "prototypeToken.displayName": displayName,
@@ -776,161 +924,37 @@ function registerDocumentHooks() {
     });
   });
 
-  // createActor hook
-  Hooks.on("createActor", async (actor, options, userId) => {
-    if (!game.user.isGM) return;
+  Hooks.on("createItem", async (item, options, userId) => {
+    if (userId !== game.user.id) return;
+    await syncItemEffects(item);
+  });
 
-    // multiple GM treatment
-    const isActiveGM =
-      game.user.isGM && game.user.id === game.users.activeGM?.id;
-    if (!isActiveGM) return;
-
-    // Default item data
-    let itemData = [];
-    let resvit = false;
-    let resmnd = false;
-    let init = false;
-    let mknow = false;
-    let monres = false;
-    let monwp = false;
-    if (actor.type == "character") {
-      actor.items.forEach((item) => {
-        if (item.name == (effectVitResPC || game.i18n.localize("SW25.Config.ResVit")))
-          resvit = true;
-        if (item.name == (effectMndResPC || game.i18n.localize("SW25.Config.ResMnd")))
-          resmnd = true;
-        if (item.name == (effectInitPC || game.i18n.localize("SW25.Config.Init"))) init = true;
-        if (item.name == (effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"))) mknow = true;
-      });
-      if (!resvit) {
-        itemData.push({
-          name: effectVitResPC || game.i18n.localize("SW25.Config.ResVit"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "adv",
-            checkabi: "vit",
-            showbtcheck: true,
-          },
-        });
-      }
-      if (!resmnd) {
-        itemData.push({
-          name: effectMndResPC || game.i18n.localize("SW25.Config.ResMnd"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "adv",
-            checkabi: "mnd",
-            showbtcheck: true,
-          },
-        });
-      }
-      if (!init) {
-        itemData.push({
-          name: effectInitPC || game.i18n.localize("SW25.Config.Init"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "",
-            checkabi: "",
-            showbtcheck: true,
-          },
-        });
-      }
-      if (!mknow) {
-        itemData.push({
-          name: effectMKnowPC || game.i18n.localize("SW25.Config.MKnow"),
-          type: "check",
-          system: {
-            description: "",
-            checkskill: "",
-            checkabi: "",
-            showbtcheck: true,
-          },
-        });
-      }
-    }
-    if (actor.type == "monster") {
-      actor.items.forEach((item) => {
-        if (item.name == game.i18n.localize("SW25.Config.MonRes"))
-          monres = true;
-        if (
-          item.system.label1 == game.i18n.localize("SW25.Config.MonHit") &&
-          item.system.label2 == game.i18n.localize("SW25.Config.MonDmg") &&
-          item.system.label3 == game.i18n.localize("SW25.Config.MonDge")
-        )
-          monwp = true;
-      });
-      if (!monres) {
-        itemData.push({
-          name: game.i18n.localize("SW25.Config.MonRes"),
-          type: "monsterability",
-          system: {
-            description: "",
-            usedice1: true,
-            label1: effectVitResMon || game.i18n.localize("SW25.Config.MonResVit"),
-            usefix1: true,
-            applycheck1: "-",
-            usedice2: true,
-            label2: effectMndResMon || game.i18n.localize("SW25.Config.MonResMnd"),
-            usefix2: true,
-            applycheck2: "-",
-          },
-        });
-      }
-      if (!monwp) {
-        itemData.push({
-          name: game.i18n.localize("SW25.Config.MonWp"),
-          type: "monsterability",
-          system: {
-            description: "",
-            usedice1: true,
-            label1: effectHitMon || game.i18n.localize("SW25.Config.MonHit"),
-            usefix1: true,
-            applycheck1: "-",
-            usedice2: true,
-            label2: effectDmgMon || game.i18n.localize("SW25.Config.MonDmg"),
-            usefix2: false,
-            applycheck2: "on",
-            usedice3: true,
-            label3: effectDodgeMon || game.i18n.localize("SW25.Config.MonDge"),
-            usefix3: true,
-            applycheck3: "-",
-          },
-        });
-      }
-    }
-
-    // Set default item
-    let item = await Item.create(itemData, { parent: actor });
+  Hooks.on("updateActiveEffect", async (effect, updateData, options, userId) => {
+    if (userId !== game.user.id) return;
+    if (!Object.hasOwn(updateData, "disabled")) return;
+    if (effect.parent?.documentName !== "Item") return;
+    await syncItemEffects(effect.parent);
   });
 
   // Item update hook
   Hooks.on("updateItem", async (item, updateData, options, userId) => {
-    if (!game.user.isGM) return;
+    if (userId !== game.user.id) return;
 
-    // multiple GM treatment
-    const isActiveGM =
-      game.user.isGM && game.user.id === game.users.activeGM?.id;
-    if (!isActiveGM) return;
-
-    // Linking equip and effect
     if (updateData.system && updateData.system.hasOwnProperty("equip")) {
-      for (let activeEffect of item.effects) {
-        if (updateData.system.equip) {
-          if (activeEffect.disabled) {
-            await activeEffect.update({ disabled: false });
-          }
-        } else {
-          if (!activeEffect.disabled) {
-            await activeEffect.update({ disabled: true });
-          }
-        }
-      }
+      await syncItemEffects(item);
     }
   });
 
+}
+
+async function syncItemEffects(item) {
+  if (!item.system || !Object.hasOwn(item.system, "equip")) return;
+  for (const activeEffect of item.effects) {
+    const disabled = !item.system.equip;
+    if (activeEffect.disabled !== disabled) {
+      await activeEffect.update({ disabled });
+    }
+  }
 }
 
 function refreshPreparedDocuments() {
